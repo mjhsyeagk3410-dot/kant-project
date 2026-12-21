@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { login } from "./actions";
+import Link from "next/link";
 
 export default function Login() {
   const [show, setShow] = useState(false);
@@ -30,6 +31,7 @@ export default function Login() {
         </button>
 
         <button disabled={pending}>로그인</button>
+        <Link href="/signup">회원 가입</Link>
       </form>
     </>
   );
