@@ -3,14 +3,6 @@
 import { useState, useActionState } from "react";
 import { signup, checkUserId } from "./actions";
 
-// export async function checkUserId(userId: string) {
-//   if (!userId) return { ok: false, message: "아이디를 입력하세요" };
-//   const taken = await isUserIdTaken(userId);
-//   return taken
-//     ? { ok: false, message: "이미 사용중인 아이디입니다." }
-//     : { ok: true, message: "사용 가능한 아이디입니다." };
-// }
-
 export default function Signup() {
   const [show, setShow] = useState(false);
   const [state, formAction, pending] = useActionState(signup, undefined);
@@ -78,10 +70,10 @@ export default function Signup() {
           <input type="radio" name="gender" value="female" />
           여성
         </label>
-        <h1>
-          <input type="checkbox" />
+        <label>
+          <input type="checkbox" name="agree" required />
           이용약관 개인정보 수집 정보이용에 동의 합니다.
-        </h1>
+        </label>
         {state?.error && <p>{state.error}</p>}
         <button disabled={pending || !idCheck?.ok}>가입하기</button>
         <h1>필수 정보(*)를 입력하세요</h1>
