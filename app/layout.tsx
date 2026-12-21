@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import AuthLinks from "@/components/layout/AuthLinks";
+import { Suspense } from "react";
 
 import "./globals.css";
 import Link from "next/link";
@@ -14,9 +16,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <div>
           <Link href="/">Home</Link> {" | "}
-          <Link href="login">로그인</Link> {" | "}
-          <Link href="cart">장바구니</Link> {" | "}
-          <Link href="orders">주문/결제 내역</Link> {" | "}
+          <Suspense fallback={null}>
+            <AuthLinks />
+          </Suspense>{" "}
+          {" | "}
+          <Link href="/cart">장바구니</Link> {" | "}
+          <Link href="/orders">주문/결제 내역</Link> {" | "}
         </div>
         {children}
       </body>
