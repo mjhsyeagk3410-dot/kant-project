@@ -15,7 +15,8 @@ export async function signup(
   if (!userId || !password) return { error: "필수 정보를(*)를 입력하세요." };
   if (password != passwordConfirm)
     return { error: "비밀번호가 일치하지 않습니다." };
-
+  if (formData.get("agree") != "on")
+    return { error: "약관에 동의해야 가입할 수 있습니다." };
   const result = await createUser(userId, password);
   if (!result.ok) return { error: result.error };
 
