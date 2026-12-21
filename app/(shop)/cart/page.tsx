@@ -64,14 +64,22 @@ export default function CartPage() {
   // 결제 페이지로 이동 ⭐
   const goToPayment = () => router.push("/payment");
 
+  // 총 합계
+  const total = cart.reduce((sum, item) => sum + getItemPrice(item), 0);
+
   // 장바구니가 비었을 때
   if (cart.length === 0) {
     return (
       <main className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="text-3xl">장바구니</h1>
         <div>
-          <p className="mt-8 text-2xl">장바구니가 비었습니다.</p>
-          <button onClick={goToMenu}>메뉴추가하기</button>
+          <p className="mt-8 text-2xl p-10">장바구니가 비었습니다.</p>
+          <button
+            onClick={goToMenu}
+            className="p-3 borer border-gray-100 bg-amber-200 text-black rounded-xl"
+          >
+            메뉴 보러가기{" "}
+          </button>
         </div>
       </main>
     );
@@ -79,12 +87,17 @@ export default function CartPage() {
 
   // 장바구니가 있을 때
   return (
-    <main>
+    <main className="mx-auto max-w-5xl px-6 py-10">
       <h1 className="text-3xl">장바구니</h1>
       <section>
-        <div>
-          <h2 className="font-bold">주문 내역</h2>
-          <button onClick={clearCart}>전체삭제</button>
+        <div className="flex justify-between bg-gray-100 px-8 py-4">
+          <h2 className="font-bold text-black">주문 내역</h2>
+          <button
+            onClick={clearCart}
+            className="text-gray-700 text-sm border p-1 border-gray-300"
+          >
+            전체삭제
+          </button>
         </div>
 
         <div className="grid grid-cols-[100px_1fr_1.5fr_140px_120px_40px] items-center gap-4 border-b px-4 py-4 text-center text-sm font-bold">
@@ -97,7 +110,10 @@ export default function CartPage() {
 
         <ul>
           {cart.map((item) => (
-            <li key={item.id}>
+            <li
+              key={item.id}
+              className="grid grid-cols-[100px_1fr_1.5fr_140px_120px_40px] items-center gap-4 border-b px-4 py-4 text-sm last:border-b-0"
+            >
               {/* 상품 이미지 */}
               <div className="h-24 w-24 bg-gray-400" />
 
@@ -115,7 +131,7 @@ export default function CartPage() {
               </ul>
 
               {/* 수량 */}
-              <div>
+              <div className="mx-auto flex w-28 items-center justify-between rounded-full border px-4 py-2">
                 <button
                   onClick={() => decrease(item.id)}
                   disabled={item.quantity <= 1}
@@ -128,7 +144,9 @@ export default function CartPage() {
               </div>
 
               {/* 소계 */}
-              <p>{getItemPrice(item).toLocaleString()}원</p>
+              <p className="text-center">
+                {getItemPrice(item).toLocaleString()}원
+              </p>
 
               {/* 삭제 버튼 */}
               <button
@@ -143,15 +161,26 @@ export default function CartPage() {
         </ul>
       </section>
 
+      {/* 총 합계 */}
+      <div className="mt-8 flex items-center justify-end gap-24 pr-28">
+        <span className="text-2xl">총 합계</span>
+        <strong className="text-2xl font-bold">
+          {total.toLocaleString()}원
+        </strong>
+      </div>
+
       {/* 하단 버튼: 메뉴 추가하기 */}
-      <div>
+      <div className="mt-12 flex justify-between">
         <button
           onClick={goToMenu}
-          className="rounded-lg border border-gray-800"
+          className="rounded-lg border border-gray-800 w-72 py-4"
         >
-          메뉴추가하기
+          메뉴 추가하기
         </button>
-        <button onClick={goToPayment} className="bg-[#922731] font-bold">
+        <button
+          onClick={goToPayment}
+          className="bg-[#922731] font-bold w-72 py-4 rounded-lg"
+        >
           주문하기
         </button>
       </div>
