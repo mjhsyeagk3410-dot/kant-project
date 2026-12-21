@@ -14,7 +14,7 @@ kant-project/
 │  │  │  └─ [menuId]/                 메뉴 상세        /menu/:menuId      [서]²
 │  │  ├─ search/                      검색 결과        /search?q=         [서]
 │  │  ├─ cart/                        장바구니         /cart              [박]
-│  │  ├─ order/                       주문서           /order             [박]
+│  │  ├─ payment/                     결제             /payment           [박]
 │  │  │  └─ complete/[orderId]/       주문 완료        /order/complete/:id [박]
 │  │  ├─ orders/                      주문 내역        /orders            [최]
 │  │  │  └─ [orderId]/                주문 상세        /orders/:id        [최]
