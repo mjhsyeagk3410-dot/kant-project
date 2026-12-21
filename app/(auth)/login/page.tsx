@@ -1,15 +1,36 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { login } from "./actions";
+
 export default function Login() {
+  const [show, setShow] = useState(false);
+  const [state, formAction, pending] = useActionState(login, undefined);
   return (
     <>
-      <div>
+      <form action={formAction}>
         <h1>아이디</h1>
-        <textarea name="id" id="userId" required>
-          아이디를 입력하세요
-        </textarea>
+        <input
+          name="id"
+          id="userId"
+          placeholder="아이디를 입력하세요"
+          required
+        />
         <h1>비밀 번호</h1>
-        <textarea name="pwd" id="password" required></textarea>
-        <button>로그인</button>
-      </div>
+        <input
+          name="password"
+          id="password"
+          type={show ? "text" : "password"}
+          placeholder="비밀번호를 입력하세요"
+          required
+        />
+        {state?.error && <p>{state.error}</p>}
+        <button type="button" onClick={() => setShow((v) => !v)}>
+          {show ? "숨기기" : "보기"}
+        </button>
+
+        <button disabled={pending}>로그인</button>
+      </form>
     </>
   );
 }
