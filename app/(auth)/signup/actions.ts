@@ -1,0 +1,31 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createUser } from "@/lib/auth";
+import { isUserIdTaken } from "@/lib/auth";
+
+export async function signup(
+  prevState: { error?: string } | undefined,
+  formData: FormData,
+) {
+  const userId = formData.get("id") as string;
+  const password = formData.get("password") as string;
+  const passwordConfirm = formData.get("passwordConfirm") as string;
+
+  if (!userId || !password) return { error: "필수 정보를(*)를 입력하세요." };
+  if (password != passwordConfirm)
+    return { error: "비밀번호가 일치하지 않습니다." };
+
+  const result = await createUser(userId, password);
+  if (!result.ok) return { error: result.error };
+
+  redirect("/login");
+}
+
+export async function checkUserId(userId: string) {
+  if (!userId) return { ok: false, message: "아이디를 입력하세요" };
+  const taken = await isUserIdTaken(userId);
+  return taken
+    ? { ok: false, message: "이미 사용중인 아이디입니다." }
+    : { ok: true, message: "사용 가능한 아이디입니다." };
+}
