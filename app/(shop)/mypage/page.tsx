@@ -1,29 +1,26 @@
-"use client";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
+import { getUserProfile } from "@/lib/auth";
+import ProfileForm from "./ProfileForm";
 
-export default function myPage() {
+export default function MyPage() {
   return (
     <>
-      <h1>ID</h1>
-      <input />
-      <h1>연락처</h1>
-      <input />
-      <input />
-      <input />
-      <h1>주소</h1>
-      <input />
-      <h1>생년월일</h1>
-      <input />
-      <input />
-      <input />
-      <label>
-        <input type="radio" name="gender" value="male" />
-        남성
-      </label>
-      <label>
-        <input type="radio" name="gender" value="female" />
-        여성
-      </label>
-      <button>저장하기</button>
+      <h1>마이페이지</h1>
+      <Suspense fallback={<p>불러오는 중...</p>}>
+        <Profile />
+      </Suspense>
     </>
   );
+}
+
+async function Profile() {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const profile = await getUserProfile(session.userId);
+  if (!profile) redirect("/login");
+
+  return <ProfileForm profile={profile} />;
 }

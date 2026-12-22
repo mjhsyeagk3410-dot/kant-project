@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { pool } from "@/lib/db";
 import type { Menu } from "@/types/menu";
 import MenuDetail from "@/components/menu/MenuDetail";
+import { getSession } from "@/lib/session";
 
 type PageProps = {
   params: Promise<{ menuId: string }>;
@@ -45,7 +46,7 @@ async function MenuDetailLoader({
   }
 
   // TODO: 팀 인증(세션/쿠키/Supabase Auth) 확정 시 실제 검증 로직으로 교체
-  const isLoggedIn = await getIsLoggedIn();
+  const isLoggedIn = (await getSession()) !== null;
 
   return <MenuDetail menu={menu} isLoggedIn={isLoggedIn} />;
 }
