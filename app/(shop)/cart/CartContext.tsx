@@ -8,8 +8,8 @@ import {
   ViewTransitionPseudoElement,
   type ReactNode,
 } from "react";
-import { CartItem } from "./(shop)/cart/types";
-import { mockCart } from "./(shop)/cart/mockCart";
+import { CartItem } from "./types";
+import { mockCart } from "./mockCart";
 
 // 데이터 보관함에 들어갈 타입
 type CartContextType = {
