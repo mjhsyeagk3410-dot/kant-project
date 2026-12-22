@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { MajorCategory, Menu, Menucategory } from "@/types/menu";
+import type { Menu, Menucategory } from "@/types/menu";
 
 type MenuCatalogProps = {
   initialMenus: Menu[];
 };
-
-const MAJOR_CATEGORIES: MajorCategory[] = ["전체", "버거"];
 
 const CATEGORY_TO_DB: Record<string, string[]> = {
   치킨버거: ["닭고기", "치킨"],
@@ -25,22 +23,16 @@ const CATEGORIES: Menucategory[] = [
 ];
 
 export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
-  const [selectedMajor, setSelectedMajor] = useState<MajorCategory>("전체");
   const [selectedCategory, setSelectedCategory] =
     useState<Menucategory>("전체");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const handleSelectMajor = (major: MajorCategory) => {
-    setSelectedMajor(major);
-    setSelectedCategory("전체");
-  };
-
-  // [2번] 필터링 로직 (대분류 -> 소분류 -> 검색어)
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredMenus = initialMenus.filter((menu) => {
     const menuType = (menu.menu_type ?? "").trim().toLowerCase();
 
+    // 버거 카탈로그 기준 (25개)
     if (menuType !== "burger") {
       return false;
     }
@@ -57,24 +49,24 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
 
   return (
     <>
+      {/* 1단 탭: 기존 대분류 서식 + 소분류 텍스트 */}
       <div className="border-b border-[#7a2323]">
-        {/* 1단: 대분류 탭 */}
         <div className="flex items-end justify-between">
           <div className="flex items-center gap-2">
-            {MAJOR_CATEGORIES.map((major) => {
-              const isActive = selectedMajor === major;
+            {CATEGORIES.map((category) => {
+              const isActive = selectedCategory === category;
               return (
                 <button
-                  key={major}
+                  key={category}
                   type="button"
-                  onClick={() => handleSelectMajor(major)}
+                  onClick={() => setSelectedCategory(category)}
                   className={`cursor-pointer px-8 py-3 text-base font-semibold rounded-t-lg transition-colors ${
                     isActive
                       ? "bg-[#7a2323] text-white"
                       : "text-gray-700 hover:text-[#7a2323]"
                   }`}
                 >
-                  {major}
+                  {category}
                 </button>
               );
             })}
@@ -83,30 +75,9 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
             총 {filteredMenus.length}개
           </p>
         </div>
-
-        {/* 2단: 소분류 탭 */}
-        <div className="flex items-center gap-8 bg-white px-4 py-3">
-          {CATEGORIES.map((category) => {
-            const isActive = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`cursor-pointer text-sm transition-colors ${
-                  isActive
-                    ? "font-bold text-[#7a2323]"
-                    : "text-gray-600 hover:text-[#7a2323]"
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
-      {/* [3번] 검색 입력 UI */}
+      {/* 검색 입력 UI */}
       <div className="mt-4 flex justify-end">
         <div className="relative flex w-80 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-[#7a2323]">
           <input
@@ -133,7 +104,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
         </div>
       </div>
 
-      {/* [4번] 결과 없음 화면 / 카드 그리드 분기 */}
+      {/* 결과 없음 화면 / 카드 그리드 분기 */}
       {filteredMenus.length === 0 ? (
         <div className="mt-6 rounded border border-gray-200 p-8 text-center text-sm text-gray-500">
           <p>
@@ -154,7 +125,6 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
             <button
               type="button"
               onClick={() => {
-                setSelectedMajor("전체");
                 setSelectedCategory("전체");
                 setSearchQuery("");
               }}
