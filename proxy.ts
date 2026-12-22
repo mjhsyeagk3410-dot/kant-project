@@ -23,9 +23,16 @@ function readSession(value: string | undefined) {
 }
 
 export function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
   if (req.nextUrl.pathname === "/admin/login") return NextResponse.next();
 
   const session = readSession(req.cookies.get("session")?.value);
+  if (pathname.startsWith("/mypage")) {
+    if (!session) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+    return NextResponse.next();
+  }
 
   if (!session) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
@@ -37,5 +44,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/mypage/:path*"],
 };
