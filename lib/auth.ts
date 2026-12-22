@@ -94,3 +94,16 @@ export async function updateUserProfile(
     [id, data.name, data.address, data.phone, data.birthDate, data.gender],
   );
 }
+
+export async function changePassword(
+  id: string,
+  current: string,
+  next: string,
+) {
+  const { rowCount } = await pool.query(
+    `update users set password = crypt($3, gen_salt('bf'))
+        where id = $1 and password = crypt($2, password)`,
+    [id, current, next],
+  );
+  return rowCount === 1;
+}

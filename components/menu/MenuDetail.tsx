@@ -87,6 +87,7 @@ export default function MenuDetail({
   isLoggedIn = false,
 }: MenuDetailProps) {
   const router = useRouter();
+  const [showCartPopup, setShowCartPopup] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedBreadId, setSelectedBreadId] = useState<string>("basic");
   const [pattyCounts, setPattyCounts] = useState<Record<string, number>>(() =>
@@ -197,7 +198,7 @@ export default function MenuDetail({
   };
 
   const handleCartAdd = async () => {
-    if (isSubmitting) return;
+    // if (isSubmitting) return;
     setFeedbackMessage(null);
 
     if (!isLoggedIn) {
@@ -205,10 +206,11 @@ export default function MenuDetail({
       return;
     }
 
-    setIsSubmitting(true);
+    // setIsSubmitting(true);
     setGuestNoticeTarget(null);
     appendCartItem(buildCartDraft());
-    router.push("/cart");
+    setShowCartPopup(true);
+    // router.push("/cart");
   };
 
   return (
@@ -458,6 +460,32 @@ export default function MenuDetail({
           </div>
         </section>
       </div>
+      {showCartPopup && (
+        // 배경: 화면 전체를 반투명하게 덮고, 클릭하면 닫힘
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          onClick={() => setShowCartPopup(false)}
+        >
+          {/* 팝업 박스: 안쪽 클릭은 닫히지 않게 막음 */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-80 rounded-lg bg-white p-6 text-center shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[16px] font-bold text-black">
+              {menu.name}이(가) 장바구니에 담겼습니다.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowCartPopup(false)}
+              className="mt-5 w-full cursor-pointer rounded-lg bg-[#8D262F] py-3 text-[16px] font-bold text-white hover:opacity-95"
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
