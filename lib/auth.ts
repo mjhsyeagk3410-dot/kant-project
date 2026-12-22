@@ -4,7 +4,7 @@ import { pool } from "@/lib/db";
 // 로그인 시 서버에 아이디 조회
 export async function findUser(userId: string, password: string) {
   const { rows } = await pool.query(
-    `select id, user_id from users
+    `select id, user_id, role from users
         where user_id = $1 and password = crypt($2, password)`,
     [userId, password],
   );
@@ -34,12 +34,4 @@ export async function isUserIdTaken(userId: string) {
     userId,
   ]);
   return rows.length > 0;
-}
-
-export async function checkUserId(userId: string) {
-  if (!userId) return { ok: false, message: "아이디를 입력하세요" };
-  const taken = await isUserIdTaken(userId);
-  return taken
-    ? { ok: false, message: "이미 사용중인 아이디입니다." }
-    : { ok: true, message: "사용 가능한 아이디입니다." };
 }

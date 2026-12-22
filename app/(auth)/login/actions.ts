@@ -13,6 +13,6 @@ export async function login(
   const user = await findUser(userId, password);
   if (!user) return { error: "아이디 또는 비밀번호가 틀렸습니다." };
 
-  await createSession(String(user.id));
+  await createSession(String(user.id), user.role);
   redirect("/");
 }
