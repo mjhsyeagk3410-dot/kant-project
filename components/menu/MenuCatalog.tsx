@@ -41,7 +41,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
   const filteredMenus = initialMenus.filter((menu) => {
     const menuType = (menu.menu_type ?? "").trim().toLowerCase();
 
-    if (selectedMajor === "버거" && menuType !== "burger") {
+    if (menuType !== "burger") {
       return false;
     }
 
@@ -110,12 +110,12 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
       <div className="mt-4 flex justify-end">
         <div className="relative flex w-80 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-[#7a2323]">
           <input
-            type="search"
+            type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="메뉴명을 검색해 보세요"
             aria-label="메뉴 검색"
-            className="w-full pr-7 text-sm outline-none"
+            className="w-full pr-7 text-sm font-normal text-black placeholder:text-gray-400 outline-none"
           />
           {searchQuery && (
             <button
