@@ -30,7 +30,9 @@ export default function Login() {
           {show ? "숨기기" : "보기"}
         </button>
 
-        <button disabled={pending}>로그인</button>
+        <button disabled={pending} className="btn">
+          로그인
+        </button>
         <Link href="/signup">회원 가입</Link>
       </form>
     </>
