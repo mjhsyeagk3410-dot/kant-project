@@ -1,16 +1,32 @@
 import { Suspense } from "react";
 import MenuCatalog from "@/components/menu/MenuCatalog";
 import { pool } from "@/lib/db";
-import type { Menu, Menucategory } from "@/types/menu";
+import type { DbBurgerCategory, Menu, MenuType } from "@/types/menu";
 
 type MenuRow = {
   id: number;
   name: string;
   price: number;
   menu_type: string | null;
-  category: Menucategory;
+  category: DbBurgerCategory | null;
   image_url: string | null;
 };
+
+const MENU_TYPES: readonly MenuType[] = [
+  "bread",
+  "burger",
+  "drink",
+  "patty",
+  "side",
+  "topping",
+];
+
+function toMenuType(value: string | null): MenuType {
+  if (value && (MENU_TYPES as readonly string[]).includes(value)) {
+    return value as MenuType;
+  }
+  return "burger";
+}
 
 async function MenuSection() {
   const result = await pool.query<MenuRow>(`
@@ -26,9 +42,12 @@ async function MenuSection() {
   `);
 
   const initialMenus: Menu[] = result.rows.map((row) => ({
-    ...row,
-    description: "",
-    badge: null,
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    menu_type: toMenuType(row.menu_type),
+    category: row.category,
+    image_url: row.image_url,
   }));
 
   return <MenuCatalog initialMenus={initialMenus} />;
