@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Menu } from "@/types/menu";
 
@@ -53,10 +54,39 @@ function createZeroCounts(items: StepperOption[]): Record<string, number> {
   return Object.fromEntries(items.map((item) => [item.id, 0]));
 }
 
+const CART_STORAGE_KEY = "kant_burger_cart";
+
+type CartDraftItem = {
+  menuId: Menu["id"];
+  name: string;
+  price: number;
+  imageUrl?: string | null;
+  quantity: number;
+  bread: BreadOption;
+  pattyCounts: Record<string, number>;
+  drinkCounts: Record<string, number>;
+  sideCounts: Record<string, number>;
+  totalAmount: number;
+};
+
+function appendCartItem(item: CartDraftItem) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    const parsed: CartDraftItem[] = raw ? JSON.parse(raw) : [];
+    const safeList = Array.isArray(parsed) ? parsed : [];
+    safeList.push(item);
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeList));
+  } catch {
+    // 스토리지 접근 실패 시 데모 흐름은 막지 않음
+  }
+}
+
 export default function MenuDetail({
   menu,
   isLoggedIn = false,
 }: MenuDetailProps) {
+  const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [selectedBreadId, setSelectedBreadId] = useState<string>("basic");
   const [pattyCounts, setPattyCounts] = useState<Record<string, number>>(() =>
@@ -73,6 +103,7 @@ export default function MenuDetail({
     "same" | "cart" | null
   >(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resetOptionsToDefault = () => {
     setQuantity(1);
@@ -100,7 +131,6 @@ export default function MenuDetail({
     const sumItems = (items: StepperOption[], counts: Record<string, number>) =>
       items.reduce((acc, item) => acc + item.price * (counts[item.id] ?? 0), 0);
 
-    // 명세: 옵션 카테고리별 소계 = 단가 * 수량의 합계
     const pattySubtotal = sumItems(PATTY_OPTIONS, pattyCounts);
     const drinkSubtotal = sumItems(DRINK_OPTIONS, drinkCounts);
     const sideSubtotal = sumItems(SIDE_OPTIONS, sideCounts);
@@ -139,6 +169,19 @@ export default function MenuDetail({
     sideCounts,
   ]);
 
+  const buildCartDraft = (): CartDraftItem => ({
+    menuId: menu.id,
+    name: menu.name,
+    price: menu.price,
+    imageUrl: menu.image_url,
+    quantity,
+    bread: selectedBread,
+    pattyCounts,
+    drinkCounts,
+    sideCounts,
+    totalAmount: calculations.totalAmount,
+  });
+
   const handleSameMenuAdd = () => {
     setFeedbackMessage(null);
     if (!isLoggedIn) {
@@ -146,36 +189,30 @@ export default function MenuDetail({
       return;
     }
     setGuestNoticeTarget(null);
-    // TODO: 실제 장바구니 저장 로직 연결
+    appendCartItem(buildCartDraft());
     resetOptionsToDefault();
-    setFeedbackMessage("동일 메뉴가 추가되고 옵션이 초기화되었습니다.");
+    setFeedbackMessage(
+      "동일 메뉴가 임시 장바구니에 담기고 옵션이 초기화되었습니다.",
+    );
   };
 
-  const handleCartAdd = () => {
+  const handleCartAdd = async () => {
+    if (isSubmitting) return;
     setFeedbackMessage(null);
+
     if (!isLoggedIn) {
       setGuestNoticeTarget("cart");
       return;
     }
+
+    setIsSubmitting(true);
     setGuestNoticeTarget(null);
-    // TODO: 장바구니 전역/DB 연동 시 이 페이로드를 전달
-    const draftItem = {
-      menuId: menu.id,
-      name: menu.name,
-      quantity,
-      bread: selectedBread,
-      pattyCounts,
-      drinkCounts,
-      sideCounts,
-      totalAmount: calculations.totalAmount,
-    };
-    void draftItem;
-    setFeedbackMessage("장바구니에 담았습니다.");
+    appendCartItem(buildCartDraft());
+    router.push("/cart");
   };
 
   return (
     <main className="mx-auto w-full max-w-content py-10">
-      {/* 상단 브레드크럼 & 뒤로가기 */}
       <div className="mb-4 flex items-center justify-between text-[14px] text-gray-500">
         <Link href="/" className="font-semibold text-[#8D262F] hover:underline">
           &lt; 목록으로 돌아가기
@@ -185,9 +222,7 @@ export default function MenuDetail({
         </span>
       </div>
 
-      {/* 2단 본문 */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        {/* 좌측: 이미지 & 메뉴 정보 */}
         <section className="lg:col-span-5">
           <div className="aspect-square w-full overflow-hidden rounded border border-[#D9D9D9] bg-[#D9D9D9]/40">
             {menu.image_url ? (
@@ -212,9 +247,7 @@ export default function MenuDetail({
           )}
         </section>
 
-        {/* 우측: 수량, 옵션, 주문 내역, 버튼 */}
         <section className="space-y-5 lg:col-span-7">
-          {/* 수량 */}
           <div className="flex items-center justify-between rounded border border-[#D9D9D9] bg-white px-5 py-4">
             <span className="text-[16px] font-bold text-black">수량</span>
             <div className="flex items-center gap-3">
@@ -239,7 +272,6 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 1. 빵 (필수, 택 1) */}
           <div className="rounded-lg border border-[#D9D9D9] bg-white p-5">
             <div className="mb-4 flex items-center gap-2">
               <h2 className="text-[16px] font-bold text-black">
@@ -281,7 +313,6 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 2. 패티 추가 */}
           <StepperGroup
             title="푸짐하게 패티 추가"
             subtotal={calculations.pattySubtotal}
@@ -290,7 +321,6 @@ export default function MenuDetail({
             onChange={(id, delta) => updateStepper(setPattyCounts, id, delta)}
           />
 
-          {/* 3. 음료 추가 */}
           <StepperGroup
             title="시원한 음료 추가"
             subtotal={calculations.drinkSubtotal}
@@ -299,7 +329,6 @@ export default function MenuDetail({
             onChange={(id, delta) => updateStepper(setDrinkCounts, id, delta)}
           />
 
-          {/* 4. 사이드 추가 */}
           <StepperGroup
             title="사이드 추가"
             subtotal={calculations.sideSubtotal}
@@ -308,7 +337,6 @@ export default function MenuDetail({
             onChange={(id, delta) => updateStepper(setSideCounts, id, delta)}
           />
 
-          {/* 주문 내역 */}
           <div className="rounded bg-[#D9D9D9]/40 p-5 text-[14px]">
             <h2 className="mb-3 font-bold text-black">주문 내역</h2>
             <div className="flex justify-between font-semibold text-black">
@@ -380,7 +408,6 @@ export default function MenuDetail({
             </ul>
           </div>
 
-          {/* 총 주문 금액 */}
           <div className="flex items-center justify-between pt-2">
             <span className="text-[20px] font-bold text-black">
               총 주문 금액
@@ -396,13 +423,13 @@ export default function MenuDetail({
             </p>
           )}
 
-          {/* 하단 액션 버튼 (비회원 1안: 버튼 아래 안내 문구 플로팅) */}
           <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
             <div className="flex flex-col items-center">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleSameMenuAdd}
-                className="w-72 cursor-pointer rounded-lg bg-[#8D262F] py-4 text-[20px] font-bold text-white transition-opacity hover:opacity-95"
+                className="w-72 cursor-pointer rounded-lg bg-[#8D262F] py-4 text-[20px] font-bold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 동일 메뉴 추가
               </button>
@@ -416,8 +443,9 @@ export default function MenuDetail({
             <div className="flex flex-col items-center">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleCartAdd}
-                className="w-72 cursor-pointer rounded-lg bg-[#8D262F] py-4 text-[20px] font-bold text-white transition-opacity hover:opacity-95"
+                className="w-72 cursor-pointer rounded-lg bg-[#8D262F] py-4 text-[20px] font-bold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 장바구니 담기
               </button>
