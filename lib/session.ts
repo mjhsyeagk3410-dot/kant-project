@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "crypto";
+import { io } from "next/cache";
 
 const COOKIES_NAME = "session";
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -41,7 +42,7 @@ export async function getSession() {
     !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
   )
     return null;
-
+  await io();
   if (Number(expires) < Date.now()) return null;
 
   if (role !== "user" && role !== "admin") return null;
