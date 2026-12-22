@@ -21,6 +21,6 @@ export type CartOption = {
 export type CartItem = {
   id: number;
   menu: Menu;
-  options: CartOption;
+  options: CartOption[];
   quantity: number;
 };
