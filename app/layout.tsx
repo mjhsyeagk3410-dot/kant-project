@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import Link from "next/link";
 
-import { CartProvider } from "./CartContext";
+import { CartProvider } from "./(shop)/cart/CartContext";
 
 export const metadata: Metadata = {
   title: "Create Next App",

@@ -70,7 +70,7 @@ export default function CartPage() {
   // 장바구니가 비었을 때
   if (cart.length === 0) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-content py-10">
         <h1 className="text-3xl">장바구니</h1>
         <div>
           <p className="mt-8 text-2xl p-10">장바구니가 비었습니다.</p>
@@ -87,7 +87,7 @@ export default function CartPage() {
 
   // 장바구니가 있을 때
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto w-full max-w-content py-10">
       <h1 className="text-3xl">장바구니</h1>
       <section>
         <div className="flex justify-between bg-gray-100 px-8 py-4">
