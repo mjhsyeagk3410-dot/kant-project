@@ -1,55 +1,45 @@
+import { Suspense } from "react";
+import MenuCatalog from "@/components/menu/MenuCatalog";
+import { pool } from "@/lib/db";
+import type { Menu, Menucategory } from "@/types/menu";
+
+type MenuRow = {
+  id: number;
+  name: string;
+  price: number;
+  menu_type: string | null;
+  category: Menucategory;
+  image_url: string | null;
+};
+
+async function MenuSection() {
+  const result = await pool.query<MenuRow>(`
+    SELECT
+      id,
+      name,
+      price,
+      menu_type,
+      category,
+      image_url
+    FROM public.menus
+    ORDER BY id ASC
+  `);
+
+  const initialMenus: Menu[] = result.rows.map((row) => ({
+    ...row,
+    description: "",
+    badge: null,
+  }));
+
+  return <MenuCatalog initialMenus={initialMenus} />;
+}
+
 export default function Home() {
   return (
-    <>
-      <div className="flex items-center justify-between border-b pb-*">
-        <div className="flex items-center gap-10">
-          <button>전체</button>
-          <button>치킨버거</button>
-          <button>소고기버거</button>
-          <button>돼지버거</button>
-          <button>씨푸드버거</button>
-        </div>
-        <p className="text-sm text-gray-400">총 000개</p>
-      </div>
-
-      <section className="mt-6 grid grid-cols-4 gap-4">
-        <article className="border border-gray-200 rounded p-4 flex flex-col">
-          <div className="flex justify-end">
-            <span>태그</span>
-          </div>
-          <div className="w-full aspect-square overflow-hidden bg-gray-200"></div>
-          <h2>메뉴명</h2>
-          <p>3,000원</p>
-          <p>메뉴 설명 입니다.</p>
-        </article>
-        <article className="border border-gray-200 rounded p-4 flex flex-col">
-          <div className="flex justify-end">
-            <span>태그</span>
-          </div>
-          <div className="w-full aspect-square overflow-hidden bg-gray-200"></div>
-          <h2>메뉴명</h2>
-          <p>3,000원</p>
-          <p>메뉴 설명 입니다.</p>
-        </article>
-        <article className="border border-gray-200 rounded p-4 flex flex-col">
-          <div className="flex justify-end">
-            <span>태그</span>
-          </div>
-          <div className="w-full aspect-square overflow-hidden bg-gray-200"></div>
-          <h2>메뉴명</h2>
-          <p>3,000원</p>
-          <p>메뉴 설명 입니다.</p>
-        </article>
-        <article className="border border-gray-200 rounded p-4 flex flex-col">
-          <div className="flex justify-end">
-            <span>태그</span>
-          </div>
-          <div className="w-full aspect-square overflow-hidden bg-gray-200"></div>
-          <h2>메뉴명</h2>
-          <p>3,000원</p>
-          <p>메뉴 설명 입니다.</p>
-        </article>
-      </section>
-    </>
+    <Suspense
+      fallback={<div className="p-6 text-gray-400">메뉴 불러오는 중...</div>}
+    >
+      <MenuSection />
+    </Suspense>
   );
 }
