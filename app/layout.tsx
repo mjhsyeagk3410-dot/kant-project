@@ -15,8 +15,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div>
           <Link href="/">Home</Link> {" | "}
           <Link href="login">로그인</Link> {" | "}
-          <Link href="cart">장바구니</Link> {" | "}
-          <Link href="orders">주문/결제 내역</Link> {" | "}
+          <Link href="cart">장바구니🧺</Link> {" | "}
+          <Link href="orders">주문/결제 내역📇</Link> {" | "}
         </div>
         {children}
       </body>
