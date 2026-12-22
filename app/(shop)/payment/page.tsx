@@ -14,7 +14,7 @@ export default function PaymentPage() {
   const router = useRouter();
 
   // 장바구니 데이터 꺼내기
-  const { cart, clearCart } = useCart();
+  const { cart } = useCart();
 
   // 배달 정보 입력값
   const [name, setName] = useState(""); // 이름 (처음엔 빈칸)
@@ -73,15 +73,14 @@ export default function PaymentPage() {
     };
     console.log("주문 정보:", { deliveryInfo, cart, total });
 
-    alert("결제가 완료되었습니다.");
-    clearCart();
-    router.push("/");
+    const orderId = Math.floor(100000 + Math.random() * 900000);
+    router.push(`/payment/complete?orderId=${orderId}`);
   };
 
   // 장바구니가 비었을 때 (새로고침하거나 주소로 바로 들어온 경우 등)
   if (cart.length === 0) {
     return (
-      <main>
+      <main className="mx-auto w-full max-w-content py-10">
         <h1>결제하기</h1>
         <p>"결제할 상품이 없습니다.</p>
         <div>
@@ -93,7 +92,7 @@ export default function PaymentPage() {
 
   // 결제화면
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto w-full max-w-content py-10">
       <h1 className="text-2xl">결제하기</h1>
 
       {/* 배달 정보 */}
