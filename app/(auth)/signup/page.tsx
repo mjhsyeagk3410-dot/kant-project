@@ -33,7 +33,7 @@ export default function Signup() {
           }}
           required
         />
-        <button type="button" onClick={handleCheck}>
+        <button type="button" onClick={handleCheck} className="basic">
           중복 확인
         </button>
         {idCheck && <p>{idCheck.message}</p>}
@@ -75,7 +75,9 @@ export default function Signup() {
           이용약관 개인정보 수집 정보이용에 동의 합니다.
         </label>
         {state?.error && <p>{state.error}</p>}
-        <button disabled={pending || !idCheck?.ok}>가입하기</button>
+        <button disabled={pending || !idCheck?.ok} className="btn">
+          가입하기
+        </button>
         <h1>필수 정보(*)를 입력하세요</h1>
       </form>
     </>
