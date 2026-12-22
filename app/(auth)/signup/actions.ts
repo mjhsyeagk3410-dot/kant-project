@@ -17,7 +17,13 @@ export async function signup(
     return { error: "비밀번호가 일치하지 않습니다." };
   if (formData.get("agree") != "on")
     return { error: "약관에 동의해야 가입할 수 있습니다." };
-  const result = await createUser(userId, password);
+  const result = await createUser({
+    userId,
+    password,
+    name: formData.get("name") as string,
+    address: formData.get("address") as string,
+    gender: (formData.get("gender") as "male" | "female") || null,
+  });
   if (!result.ok) return { error: result.error };
 
   redirect("/login");

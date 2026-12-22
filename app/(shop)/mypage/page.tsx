@@ -3,9 +3,7 @@
 export default function myPage() {
   return (
     <>
-      <h1>하이</h1>
-      <input />
-      <h1>이메일</h1>
+      <h1>ID</h1>
       <input />
       <h1>연락처</h1>
       <input />
