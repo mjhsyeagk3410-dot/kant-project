@@ -8,16 +8,15 @@ import {
   Tooltip,
   XAxis,
 } from "recharts";
-import type { ItemStat, MenuTypeStats } from "@/lib/api/admin-dummy";
+import type { ItemStat, MenuTypeStats } from "@/lib/types";
 
-// 인기 상품과 같은 회색
-const CHART_COLOR = "#4b5563";
+const CHART_COLOR = "#8D262F";
 
 // 작은 세로 막대 차트 하나 (이 파일 안에서만 쓰는 컴포넌트라 export 안 함)
 function MiniBarChart({ title, items }: { title: string; items: ItemStat[] }) {
   return (
     <div>
-      <p className="mb-1 text-xs text-gray-500">{title}</p>
+      <p className="mb-1 text-sm text-gray-500">{title}</p>
       <div className="h-32">
         <ResponsiveContainer width="100%" height="100%">
           {/* margin top : 막대 위 숫자가 잘리지 않게 위쪽 여유 */}
