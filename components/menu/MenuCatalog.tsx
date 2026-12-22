@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Menu, Menucategory } from "@/types/menu";
+import Link from "next/link";
 
 type MenuCatalogProps = {
   initialMenus: Menu[];
@@ -140,26 +141,30 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
             {filteredMenus.map((menu) => (
               <article
                 key={menu.id}
-                className="border border-gray-200 rounded p-4 flex flex-col"
+                className="flex flex-col rounded border-[#D9D9D9] bg-white p-4 transition-colors hober:border-[#8D262F]"
               >
-                <div className="w-full aspect-square overflow-hidden bg-gray-200 rounded">
-                  {menu.image_url ? (
-                    <img
-                      src={menu.image_url}
-                      alt={menu.name}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400">
-                      이미지 없음
-                    </div>
-                  )}
-                </div>
-                <h2 className="mt-3 font-semibold">{menu.name}</h2>
-                <p className="text-sm text-gray-600">
-                  {menu.price.toLocaleString()}원
-                </p>
+                <Link href={`/menus/${menu.id}`} className="flex flex-col">
+                  <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
+                    {menu.image_url ? (
+                      <img
+                        src={menu.image_url}
+                        alt={menu.name}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
+                        이미지 없음
+                      </div>
+                    )}
+                  </div>
+                  <h2 className="mt-3 text-[20px] font-bold text-black">
+                    {menu.name}
+                  </h2>
+                  <p className="mt-1 text-[16px] text-gray-700">
+                    {menu.price.toLocaleString()}원
+                  </p>
+                </Link>
               </article>
             ))}
           </section>
