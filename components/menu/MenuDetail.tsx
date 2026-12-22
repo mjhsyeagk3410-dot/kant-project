@@ -174,7 +174,7 @@ export default function MenuDetail({
   };
 
   return (
-    <div>
+    <main className="mx-auto w-full max-w-content py-10">
       {/* 상단 브레드크럼 & 뒤로가기 */}
       <div className="mb-4 flex items-center justify-between text-[14px] text-gray-500">
         <Link href="/" className="font-semibold text-[#8D262F] hover:underline">
@@ -222,7 +222,7 @@ export default function MenuDetail({
                 type="button"
                 disabled={quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="h-8 w-8 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F] disabled:cursor-not-allowed disabled:border-[#D9D9D9] disabled:text-gray-400 disabled:opacity-40"
+                className="h-8 w-8 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F] disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-50 disabled:text-gray-400"
               >
                 -
               </button>
@@ -256,31 +256,25 @@ export default function MenuDetail({
                 return (
                   <label
                     key={bread.id}
-                    className={`flex cursor-pointer items-center gap-2 text-[14px] ${
-                      checked ? "font-bold text-[#8D262F]" : "text-gray-700"
+                    className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-[14px] ${
+                      checked
+                        ? "border-[#8D262F] bg-[#8D262F]/5 font-bold text-[#8D262F]"
+                        : "border-[#D9D9D9] bg-white text-gray-800"
                     }`}
                   >
-                    <label
-                      className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-[14px] ${
-                        checked
-                          ? "border-[#8D262F] bg-[#8D262F]/5 font-bold text-[#8D262F]"
-                          : "border-[#D9D9D9] bg-white text-gray-800"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="bread-option"
-                        checked={checked}
-                        onChange={() => setSelectedBreadId(bread.id)}
-                        className="h-4 w-4 accent-[#8D262F]"
-                      />
-                      <span>
-                        {bread.label}
-                        {bread.price > 0
-                          ? ` (+${bread.price.toLocaleString()}원)`
-                          : ""}
-                      </span>
-                    </label>
+                    <input
+                      type="radio"
+                      name="bread-option"
+                      checked={checked}
+                      onChange={() => setSelectedBreadId(bread.id)}
+                      className="h-4 w-4 accent-[#8D262F]"
+                    />
+                    <span>
+                      {bread.label}
+                      {bread.price > 0
+                        ? ` (+${bread.price.toLocaleString()}원)`
+                        : ""}
+                    </span>
                   </label>
                 );
               })}
@@ -429,14 +423,14 @@ export default function MenuDetail({
               </button>
               {guestNoticeTarget === "cart" && (
                 <p className="mt-2 text-[14px] font-medium text-[#8D262F]">
-                  회원가입 후 이용하실 수 있습니다.
+                  장바구니에 메뉴를 담으려면 회원가입 후 이용할 수 있습니다.
                 </p>
               )}
             </div>
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
 

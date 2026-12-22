@@ -53,7 +53,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
       <div className="mx-auto w-full max-w-7xl bg-white">
         {/* 1단 탭: 기존 대분류 서식 + 소분류 텍스트 */}
         <div className="border-b border-[#8D262F]">
-          <div className="flex items-end justify-between">
+          <div className="flex items-end justify-between gap-3">
             <div className="flex items-center gap-2">
               {CATEGORIES.map((category) => {
                 const isActive = selectedCategory === category;
@@ -73,7 +73,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
                 );
               })}
             </div>
-            <p className="pb-2 text-sm text-gray-400">
+            <p className="shrink-0 whitespace-nowrap pb-2 text-sm text-gray-400">
               총 {filteredMenus.length}개
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
             {filteredMenus.map((menu) => (
               <article
                 key={menu.id}
-                className="flex flex-col rounded border-[#D9D9D9] bg-white p-4 transition-colors hober:border-[#8D262F]"
+                className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
               >
                 <Link href={`/menu/${menu.id}`} className="flex flex-col">
                   <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">

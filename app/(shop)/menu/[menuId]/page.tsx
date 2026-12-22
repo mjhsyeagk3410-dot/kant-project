@@ -34,7 +34,7 @@ async function MenuDetailLoader({
   }
 
   // TODO: 실제 로그인 세션/쿠키 연동으로 교체
-  const isLoggedIn = true;
+  const isLoggedIn = false;
 
   return <MenuDetail menu={menu} isLoggedIn={isLoggedIn} />;
 }
