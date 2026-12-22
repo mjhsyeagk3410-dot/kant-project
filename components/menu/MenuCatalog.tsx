@@ -143,7 +143,7 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
                 key={menu.id}
                 className="flex flex-col rounded border-[#D9D9D9] bg-white p-4 transition-colors hober:border-[#8D262F]"
               >
-                <Link href={`/menus/${menu.id}`} className="flex flex-col">
+                <Link href={`/menu/${menu.id}`} className="flex flex-col">
                   <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
                     {menu.image_url ? (
                       <img

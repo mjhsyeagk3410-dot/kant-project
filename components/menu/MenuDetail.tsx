@@ -158,7 +158,18 @@ export default function MenuDetail({
       return;
     }
     setGuestNoticeTarget(null);
-    // TODO: 실제 장바구니 저장 로직 연결
+    // TODO: 장바구니 전역/DB 연동 시 이 페이로드를 전달
+    const draftItem = {
+      menuId: menu.id,
+      name: menu.name,
+      quantity,
+      bread: selectedBread,
+      pattyCounts,
+      drinkCounts,
+      sideCounts,
+      totalAmount: calculations.totalAmount,
+    };
+    void draftItem;
     setFeedbackMessage("장바구니에 담았습니다.");
   };
 
@@ -211,17 +222,17 @@ export default function MenuDetail({
                 type="button"
                 disabled={quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="h-8 w-8 cursor-pointer rounded border border-[#D9D9D9] text-[16px] disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-8 w-8 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F] disabled:cursor-not-allowed disabled:border-[#D9D9D9] disabled:text-gray-400 disabled:opacity-40"
               >
                 -
               </button>
-              <span className="w-6 text-center text-[16px] font-semibold">
+              <span className="w-6 text-center text-[16px] font-bold text-gray-900 tabular-nums">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
-                className="h-8 w-8 cursor-pointer rounded border border-[#D9D9D9] text-[16px]"
+                className="h-8 w-8 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F]"
               >
                 +
               </button>
@@ -249,19 +260,27 @@ export default function MenuDetail({
                       checked ? "font-bold text-[#8D262F]" : "text-gray-700"
                     }`}
                   >
-                    <input
-                      type="radio"
-                      name="bread-option"
-                      checked={checked}
-                      onChange={() => setSelectedBreadId(bread.id)}
-                      className="accent-[#8D262F]"
-                    />
-                    <span>
-                      {bread.label}
-                      {bread.price > 0
-                        ? ` (+${bread.price.toLocaleString()}원)`
-                        : ""}
-                    </span>
+                    <label
+                      className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-[14px] ${
+                        checked
+                          ? "border-[#8D262F] bg-[#8D262F]/5 font-bold text-[#8D262F]"
+                          : "border-[#D9D9D9] bg-white text-gray-800"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="bread-option"
+                        checked={checked}
+                        onChange={() => setSelectedBreadId(bread.id)}
+                        className="h-4 w-4 accent-[#8D262F]"
+                      />
+                      <span>
+                        {bread.label}
+                        {bread.price > 0
+                          ? ` (+${bread.price.toLocaleString()}원)`
+                          : ""}
+                      </span>
+                    </label>
                   </label>
                 );
               })}
@@ -336,10 +355,13 @@ export default function MenuDetail({
                   <span>
                     음료 추가 (
                     {calculations.selectedDrinks
-                      .map(
-                        (item) =>
-                          `${item.label}(+${item.price.toLocaleString()}원) * ${drinkCounts[item.id]}`,
-                      )
+                      .map((item) => {
+                        const priceText =
+                          item.price > 0
+                            ? `(+${item.price.toLocaleString()}원)`
+                            : "";
+                        return `${item.label}${priceText} * ${drinkCounts[item.id]}`;
+                      })
                       .join(", ")}
                     )
                   </span>
@@ -452,25 +474,36 @@ function StepperGroup({
             >
               <span
                 className={`text-[14px] ${
-                  active ? "font-bold text-[#8D262F]" : "text-gray-700"
+                  active
+                    ? "font-bold text-[#8D262F]"
+                    : "font-medium text-gray-900"
                 }`}
               >
-                {item.label} (+{item.price.toLocaleString()}원)
+                {item.label}
+                {item.price > 0 ? ` (+${item.price.toLocaleString()}원)` : ""}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={count <= 0}
                   onClick={() => onChange(item.id, -1)}
-                  className="h-7 w-7 cursor-pointer rounded border border-[#D9D9D9] text-[14px] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-7 w-7 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F] disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-50 disabled:text-gray-400"
                 >
                   -
                 </button>
-                <span className="w-5 text-center text-[14px]">{count}</span>
+                <span
+                  className={`w-6 text-center text-[14px] tabular-nums ${
+                    active
+                      ? "font-bold text-[#8D262F]"
+                      : "font-medium text-gray-900"
+                  }`}
+                >
+                  {count}
+                </span>
                 <button
                   type="button"
                   onClick={() => onChange(item.id, 1)}
-                  className="h-7 w-7 cursor-pointer rounded border border-[#D9D9D9] text-[14px]"
+                  className="h-7 w-7 cursor-pointer rounded border border-gray-400 bg-white text-[15px] font-bold text-gray-900 hover:border-[#8D262F] hover:text-[#8D262F]"
                 >
                   +
                 </button>
