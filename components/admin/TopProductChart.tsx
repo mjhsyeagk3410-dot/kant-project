@@ -9,9 +9,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { ItemStat } from "@/lib/api/admin-dummy";
+import type { ItemStat } from "@/lib/types";
 
-const CHART_COLOR = "#4b5563";
+const CHART_COLOR = "#8D262F";
 
 // data : 많이 팔린 순서로 정렬된 상품 5개
 export default function TopProductChart({ data }: { data: ItemStat[] }) {

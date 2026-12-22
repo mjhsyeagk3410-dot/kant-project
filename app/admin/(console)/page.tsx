@@ -41,7 +41,7 @@ export default async function AdminDashboardPage({
   // 최근 주문 5건 (기간과 상관없음)
   const recentOrders = await getRecentOrders();
 
-  // 데이터가 없는지 확인 (빈 배열이거나 숫자가 전부 0 이면 true)
+  // 데이터가 없는지 확인
   const isDailyEmpty = dailyStats.every((day) => day.orders === 0);
   const isPattyEmpty = pattyStats.every((item) => item.count === 0);
   const isMenuTypeEmpty = [
@@ -55,6 +55,7 @@ export default async function AdminDashboardPage({
 
   return (
     <div>
+      {/* 페이지 이름 : 24 Bold */}
       <h1 className="text-2xl font-bold">매출 대시보드</h1>
 
       {/* 요약 카드 4개 */}
@@ -86,22 +87,22 @@ export default async function AdminDashboardPage({
       </section>
 
       {/* 기간 필터 */}
-      <div className="mt-6 flex justify-end">
+      <div className="mt-8 flex justify-end">
         <PeriodFilter days={days} />
       </div>
 
       {/* 일별 주문 수·매출 추이 */}
-      <section className="mt-3 rounded-lg border p-4">
-        <h2 className="font-bold">일별 주문 수·매출 추이</h2>
-        <p className="text-xs text-gray-500">최근 {days}일</p>
+      <section className="mt-3 rounded-lg border border-gray-300 bg-white p-5">
+        <h2 className="text-xl font-bold">일별 주문 수·매출 추이</h2>
+        <p className="mt-1 text-sm text-gray-500">최근 {days}일</p>
         {isDailyEmpty ? <EmptyState /> : <DailyChart data={dailyStats} />}
       </section>
 
       {/* 차트 3칸 (1 : 2 : 1) */}
       <section className="mt-4 grid grid-cols-4 gap-4">
-        <div className="rounded-lg border p-4">
-          <h2 className="font-bold">버거 패티별 판매 비율</h2>
-          <p className="text-xs text-gray-500">최근 {days}일</p>
+        <div className="rounded-lg border border-gray-300 bg-white p-5">
+          <h2 className="text-xl font-bold">버거 패티별 판매 비율</h2>
+          <p className="mt-1 text-sm text-gray-500">최근 {days}일</p>
           {isPattyEmpty ? (
             <EmptyState />
           ) : (
@@ -111,9 +112,9 @@ export default async function AdminDashboardPage({
           )}
         </div>
 
-        <div className="col-span-2 rounded-lg border p-4">
-          <h2 className="font-bold">빵·음료·사이드·토핑 판매 수량</h2>
-          <p className="text-xs text-gray-500">최근 {days}일</p>
+        <div className="col-span-2 rounded-lg border border-gray-300 bg-white p-5">
+          <h2 className="text-xl font-bold">빵·음료·사이드·토핑 판매 수량</h2>
+          <p className="mt-1 text-sm text-gray-500">최근 {days}일</p>
           {isMenuTypeEmpty ? (
             <EmptyState />
           ) : (
@@ -121,16 +122,16 @@ export default async function AdminDashboardPage({
           )}
         </div>
 
-        <div className="rounded-lg border p-4">
-          <h2 className="font-bold">인기 상품 TOP 5</h2>
-          <p className="text-xs text-gray-500">최근 {days}일</p>
+        <div className="rounded-lg border border-gray-300 bg-white p-5">
+          <h2 className="text-xl font-bold">인기 상품 TOP 5</h2>
+          <p className="mt-1 text-sm text-gray-500">최근 {days}일</p>
           {isTopEmpty ? <EmptyState /> : <TopProductChart data={topProducts} />}
         </div>
       </section>
 
       {/* 최근 주문 5건 */}
-      <section className="mt-4 rounded-lg border p-4">
-        <h2 className="font-bold">최근 주문 5건</h2>
+      <section className="mt-4 rounded-lg border border-gray-300 bg-white p-5">
+        <h2 className="text-xl font-bold">최근 주문 5건</h2>
         {isRecentEmpty ? (
           <EmptyState message="최근 주문이 없어요" />
         ) : (

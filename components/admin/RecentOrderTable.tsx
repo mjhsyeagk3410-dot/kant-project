@@ -8,7 +8,7 @@ export default function RecentOrderTable({
   orders: RecentOrder[];
 }) {
   return (
-    <table className="mt-3 w-full text-sm">
+    <table className="mt-3 w-full text-base">
       {/* 제목 줄 */}
       <thead>
         <tr className="bg-gray-100 text-gray-600">
