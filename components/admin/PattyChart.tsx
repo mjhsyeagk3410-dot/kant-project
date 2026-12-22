@@ -1,14 +1,14 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import type { PattyStat } from "@/lib/api/admin-dummy";
+import type { PattyStat } from "@/lib/types";
 
 // 패티별 색 (패티 이름 → 색)
 const PATTY_COLORS: Record<string, string> = {
-  소고기: "#257de0", // 파랑
-  닭고기: "#f47230", // 주황
-  쉬림프: "#00b894", // 청록
-  콩고기: "#f2a600", // 노랑
+  소고기: "#8B4422", // 갈색 (소 배지)
+  닭고기: "#FFC033", // 노랑 (닭 배지)
+  쉬림프: "#FF766B", // 연어색 (새우 배지)
+  콩고기: "#A9C43C", // 연두 (콩 배지)
 };
 
 export default function PattyChart({ data }: { data: PattyStat[] }) {
@@ -43,13 +43,13 @@ export default function PattyChart({ data }: { data: PattyStat[] }) {
 
         {/* 도넛 가운데 글자 (차트 위에 겹침) */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-lg font-bold">{total}개</span>
+          <span className="text-xl font-bold">{total}개</span>
           <span className="text-xs text-gray-500">버거 판매</span>
         </div>
       </div>
 
       {/* 범례 : 색 / 이름 / 비율 / 개수 */}
-      <ul className="mt-4 space-y-2 text-sm">
+      <ul className="mt-4 space-y-2 text-base">
         {data.map((item) => (
           <li key={item.patty} className="flex items-center gap-2">
             <span

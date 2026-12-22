@@ -12,10 +12,10 @@ import {
   YAxis,
 } from "recharts";
 // 타입만 가져오기 (5-1 에서 만든 하루치 데이터 모양)
-import type { DailyStat } from "@/lib/api/admin-dummy";
+import type { DailyStat } from "@/lib/types";
 
-// 차트 색 : 회색 (Tailwind 의 gray-600 과 같은 색)
-const CHART_COLOR = "#4b5563";
+// 차트 색
+const CHART_COLOR = "#8D262F";
 
 // data : 일별 데이터 배열 (7개 또는 30개)
 export default function DailyCharts({ data }: { data: DailyStat[] }) {
@@ -23,7 +23,7 @@ export default function DailyCharts({ data }: { data: DailyStat[] }) {
     <div className="mt-3 grid grid-cols-2 gap-6">
       {/* 왼쪽 : 일별 주문 수 (막대) */}
       <div>
-        <p className="mb-1 text-xs text-gray-500">주문 수 (건)</p>
+        <p className="mb-1 text-sm text-gray-500">주문 수 (건)</p>
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
@@ -39,7 +39,7 @@ export default function DailyCharts({ data }: { data: DailyStat[] }) {
 
       {/* 오른쪽 : 일별 매출 (선) */}
       <div>
-        <p className="mb-1 text-xs text-gray-500">매출 (원)</p>
+        <p className="mb-1 text-sm text-gray-500">매출 (원)</p>
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>

@@ -20,7 +20,7 @@ export default function Signup() {
     <>
       <form action={formAction}>
         <h1>이름 *</h1>
-        <input required />
+        <input name="name" required />
         <h1>ID *</h1>
         <input
           name="id"
@@ -54,13 +54,11 @@ export default function Signup() {
           required
         />
         <h1>연락처</h1>
-        <input />
+        <input name="phone" />
         <h1>주소 *</h1>
-        <input required />
+        <input name="address" required />
         <h1>생년월일</h1>
-        <input />
-        <input />
-        <input />
+        <input name="birth_date" />
         <h1>성별</h1>
         <label>
           <input type="radio" name="gender" value="male" />

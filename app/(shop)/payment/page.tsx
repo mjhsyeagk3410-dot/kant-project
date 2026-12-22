@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { mockUser } from "./mockUser";
-import { useCart, getItemPrice, getTotal } from "@/app/CartContext";
+import { useCart, getItemPrice, getTotal } from "@/app/(shop)/cart/CartContext";
 import { mock } from "node:test";
 
 // 입력 칸 공통 스타일

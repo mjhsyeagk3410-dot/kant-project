@@ -1,14 +1,5 @@
-import type { RecentOrder } from "@/lib/api/admin-dummy";
-
-// 주문 시각을 "26.12.31 13:01" 모양 글자로 바꾸기
-function formatOrderedAt(date: Date) {
-  const yy = String(date.getFullYear()).slice(2); // 2026 → "26"
-  const mm = String(date.getMonth() + 1).padStart(2, "0"); // 12 → "12", 1 → "01"
-  const dd = String(date.getDate()).padStart(2, "0"); // 31 → "31", 5 → "05"
-  const hh = String(date.getHours()).padStart(2, "0"); // 13 → "13", 9 → "09"
-  const mi = String(date.getMinutes()).padStart(2, "0"); // 1 → "01"
-  return `${yy}.${mm}.${dd} ${hh}:${mi}`;
-}
+import dayjs, { SEOUL } from "@/lib/dayjs";
+import type { RecentOrder } from "@/lib/types";
 
 // orders : 최근 주문 배열 (최신이 맨 앞)
 export default function RecentOrderTable({
@@ -17,7 +8,7 @@ export default function RecentOrderTable({
   orders: RecentOrder[];
 }) {
   return (
-    <table className="mt-3 w-full text-sm">
+    <table className="mt-3 w-full text-base">
       {/* 제목 줄 */}
       <thead>
         <tr className="bg-gray-100 text-gray-600">
@@ -41,7 +32,7 @@ export default function RecentOrderTable({
               {order.totalPrice.toLocaleString("ko-KR")}원
             </td>
             <td>{order.status}</td>
-            <td>{formatOrderedAt(order.orderedAt)}</td>
+            <td>{dayjs(order.orderedAt).tz(SEOUL).format("YY.MM.DD HH:mm")}</td>
           </tr>
         ))}
       </tbody>
