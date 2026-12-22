@@ -49,120 +49,122 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
 
   return (
     <>
-      {/* 1단 탭: 기존 대분류 서식 + 소분류 텍스트 */}
-      <div className="border-b border-[#7a2323]">
-        <div className="flex items-end justify-between">
-          <div className="flex items-center gap-2">
-            {CATEGORIES.map((category) => {
-              const isActive = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`cursor-pointer px-8 py-3 text-base font-semibold rounded-t-lg transition-colors ${
-                    isActive
-                      ? "bg-[#7a2323] text-white"
-                      : "text-gray-700 hover:text-[#7a2323]"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+      <div className="mx-auto w-full max-w-7xl bg-white">
+        {/* 1단 탭: 기존 대분류 서식 + 소분류 텍스트 */}
+        <div className="border-b border-[#8D262F]">
+          <div className="flex items-end justify-between">
+            <div className="flex items-center gap-2">
+              {CATEGORIES.map((category) => {
+                const isActive = selectedCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`cursor-pointer px-8 py-3 text-base font-semibold rounded-t-lg transition-colors ${
+                      isActive
+                        ? "bg-[#8D262F] text-white"
+                        : "text-gray-700 hover:text-[#8D262F]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="pb-2 text-sm text-gray-400">
+              총 {filteredMenus.length}개
+            </p>
           </div>
-          <p className="pb-2 text-sm text-gray-400">
-            총 {filteredMenus.length}개
-          </p>
         </div>
-      </div>
 
-      {/* 검색 입력 UI */}
-      <div className="mt-4 flex justify-end">
-        <div className="relative flex w-80 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-[#7a2323]">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="메뉴명을 검색해 보세요"
-            aria-label="메뉴 검색"
-            className="w-full pr-7 text-sm font-normal text-black placeholder:text-gray-400 outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="검색어 지우기"
-              className="mr-1 cursor-pointer text-xs text-gray-400 hover:text-gray-700"
-            >
-              ✕
-            </button>
-          )}
-          <span aria-hidden="true" className="text-gray-700">
-            🔍
-          </span>
-        </div>
-      </div>
-
-      {/* 결과 없음 화면 / 카드 그리드 분기 */}
-      {filteredMenus.length === 0 ? (
-        <div className="mt-6 rounded border border-gray-200 p-8 text-center text-sm text-gray-500">
-          <p>
-            {normalizedQuery
-              ? `"${searchQuery.trim()}"에 대한 검색 결과가 없습니다.`
-              : "선택한 조건에 맞는 메뉴가 없습니다."}
-          </p>
-          <div className="mt-3 flex items-center justify-center gap-4">
-            {normalizedQuery && (
+        {/* 검색 입력 UI */}
+        <div className="mt-4 flex justify-end">
+          <div className="relative flex w-80 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-[#8D262F]">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="메뉴명을 검색해 보세요"
+              aria-label="메뉴 검색"
+              className="w-full pr-7 text-sm font-normal text-black placeholder:text-gray-400 outline-none"
+            />
+            {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="cursor-pointer underline text-[#7a2323]"
+                aria-label="검색어 지우기"
+                className="mr-1 cursor-pointer text-xs text-gray-400 hover:text-gray-700"
               >
-                검색어 지우기
+                ✕
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("전체");
-                setSearchQuery("");
-              }}
-              className="cursor-pointer underline text-gray-600"
-            >
-              전체 필터 초기화
-            </button>
+            <span aria-hidden="true" className="text-gray-700">
+              🔍
+            </span>
           </div>
         </div>
-      ) : (
-        <section className="mt-6 grid grid-cols-4 gap-4">
-          {filteredMenus.map((menu) => (
-            <article
-              key={menu.id}
-              className="border border-gray-200 rounded p-4 flex flex-col"
-            >
-              <div className="w-full aspect-square overflow-hidden bg-gray-200 rounded">
-                {menu.image_url ? (
-                  <img
-                    src={menu.image_url}
-                    alt={menu.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-gray-400">
-                    이미지 없음
-                  </div>
-                )}
-              </div>
-              <h2 className="mt-3 font-semibold">{menu.name}</h2>
-              <p className="text-sm text-gray-600">
-                {menu.price.toLocaleString()}원
-              </p>
-            </article>
-          ))}
-        </section>
-      )}
+
+        {/* 결과 없음 화면 / 카드 그리드 분기 */}
+        {filteredMenus.length === 0 ? (
+          <div className="mt-6 rounded border border-gray-200 p-8 text-center text-sm text-gray-500">
+            <p>
+              {normalizedQuery
+                ? `"${searchQuery.trim()}"에 대한 검색 결과가 없습니다.`
+                : "선택한 조건에 맞는 메뉴가 없습니다."}
+            </p>
+            <div className="mt-3 flex items-center justify-center gap-4">
+              {normalizedQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="cursor-pointer underline text-[#8D262F]"
+                >
+                  검색어 지우기
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("전체");
+                  setSearchQuery("");
+                }}
+                className="cursor-pointer underline text-gray-600"
+              >
+                전체 필터 초기화
+              </button>
+            </div>
+          </div>
+        ) : (
+          <section className="mt-6 grid grid-cols-4 gap-4">
+            {filteredMenus.map((menu) => (
+              <article
+                key={menu.id}
+                className="border border-gray-200 rounded p-4 flex flex-col"
+              >
+                <div className="w-full aspect-square overflow-hidden bg-gray-200 rounded">
+                  {menu.image_url ? (
+                    <img
+                      src={menu.image_url}
+                      alt={menu.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-gray-400">
+                      이미지 없음
+                    </div>
+                  )}
+                </div>
+                <h2 className="mt-3 font-semibold">{menu.name}</h2>
+                <p className="text-sm text-gray-600">
+                  {menu.price.toLocaleString()}원
+                </p>
+              </article>
+            ))}
+          </section>
+        )}
+      </div>
     </>
   );
 }
