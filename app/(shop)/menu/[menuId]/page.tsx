@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { pool } from "@/lib/db";
 import type { Menu } from "@/types/menu";
@@ -7,6 +8,16 @@ import MenuDetail from "@/components/menu/MenuDetail";
 type PageProps = {
   params: Promise<{ menuId: string }>;
 };
+
+async function getIsLoggedIn(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const sessionCookie =
+    cookieStore.get("session")?.value ??
+    cookieStore.get("auth_token")?.value ??
+    null;
+
+  return Boolean(sessionCookie);
+}
 
 async function MenuDetailLoader({
   params,
@@ -33,8 +44,8 @@ async function MenuDetailLoader({
     notFound();
   }
 
-  // TODO: 실제 로그인 세션/쿠키 연동으로 교체
-  const isLoggedIn = true;
+  // TODO: 팀 인증(세션/쿠키/Supabase Auth) 확정 시 실제 검증 로직으로 교체
+  const isLoggedIn = await getIsLoggedIn();
 
   return <MenuDetail menu={menu} isLoggedIn={isLoggedIn} />;
 }
