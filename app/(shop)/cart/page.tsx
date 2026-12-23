@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 // 다른 페이지로 이동시키는 next.js 도구 (결제, 메뉴 페이지 이동용)
 import { useRouter } from "next/navigation";
 // 타입과 데이터 가져오기
 import type { CartItem } from "@/app/(shop)/cart/types";
-import { mockCart } from "@/app/(shop)/cart/mockCart";
+import { useCart } from "./CartContext";
+import { useEffect } from "react";
 
 // 한 줄의 금액 계산 함수
 // 계산식: (버거 기본 가격 + 옵션 가격 합계) * 수량
@@ -23,45 +23,25 @@ export default function CartPage() {
   // 페이지 이동 도구 준비
   const router = useRouter();
 
-  // 장바구니 임시 데이터 (삭제할 것!!!)
-  const [cart, setCart] = useState<CartItem[]>(mockCart);
+  // 장바구니 데이터
+  const {
+    cart,
+    isLoaded,
+    reloadCart,
+    increase,
+    decrease,
+    removeItem,
+    clearCart,
+  } = useCart();
 
-  // 수량 증가
-  const increase = (id: number) => {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
-      ),
-    );
-  };
+  useEffect(() => {
+    reloadCart();
+  }, []);
 
-  // 수량 감소 : 최소 1개(1개 밑으로 내려가지 않음)
-  const decrease = (id: number) => {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id && item.quantity > 1
-          ? { ...item, quantity: item.quantity - 1 }
-          : item,
-      ),
-    );
-  };
-
-  // 장바구니 목록 한 줄 삭제 (x버튼)
-  const removeItem = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  // 장바구니 전체 삭제
-  const clearCart = () => {
-    if (confirm("장바구니를 모두 비울까요?")) {
-      setCart([]);
-    }
-  };
-
-  // 메뉴 페이지로 이동 ⭐
+  // 메뉴 페이지로 이동
   const goToMenu = () => router.push("/");
 
-  // 결제 페이지로 이동 ⭐
+  // 결제 페이지로 이동
   const goToPayment = () => router.push("/payment");
 
   // 총 합계
@@ -115,13 +95,22 @@ export default function CartPage() {
               className="grid grid-cols-[100px_1fr_1.5fr_140px_120px_40px] items-center gap-4 border-b px-4 py-4 text-sm last:border-b-0"
             >
               {/* 상품 이미지 */}
-              <div className="h-24 w-24 bg-gray-400" />
+              {item.menu.image ? (
+                <image
+                  src={item.menu.image}
+                  alt={item.menu.name}
+                  className="h-24 w-24 object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="h-24 w-24 bg-gray-400" />
+              )}
 
               {/* 상품명 */}
               <p className="text-center">{item.menu.name}</p>
 
               {/* 옵션 */}
-              <ul className="space-y-1">
+              <ul className="space-y-1 items-center">
                 {item.options.map((option) => (
                   <li key={option.name}>
                     {option.name} (+{option.price.toLocaleString()}원) *{" "}
@@ -149,13 +138,7 @@ export default function CartPage() {
               </p>
 
               {/* 삭제 버튼 */}
-              <button
-                onClick={() => removeItem(item.id)}
-                aria-label={`${item.menu.name} 삭제`}
-                className="text-gray-400"
-              >
-                ✖️
-              </button>
+              <button onClick={() => removeItem(item.id)}>✖️</button>
             </li>
           ))}
         </ul>
@@ -179,7 +162,7 @@ export default function CartPage() {
         </button>
         <button
           onClick={goToPayment}
-          className="bg-[#922731] font-bold w-72 py-4 rounded-lg"
+          className="bg-[#922731] font-bold w-72 py-4 rounded-lg text-white"
         >
           주문하기
         </button>

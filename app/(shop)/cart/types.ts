@@ -7,7 +7,8 @@ export type Menu = {
   id: number;
   name: string;
   price: number;
-  category: Category;
+  category?: Category;
+  image?: string;
 };
 
 // 버거에 추가한 옵션
