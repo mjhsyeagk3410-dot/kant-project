@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import "./globals.css";
 import Link from "next/link";
+import Image from "next/image";
 
 import { CartProvider } from "./(shop)/cart/CartContext";
 
@@ -18,7 +19,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <CartProvider>
           <div>
-            <Link href="/">Home</Link> {" | "}
+            <Link href="/">
+              <Image
+                src="/burgerlab-logo.png"
+                alt="버거랩 홈"
+                width={4000}
+                height={1523}
+                className="h-20 w-auto"
+                priority
+              />
+            </Link>{" "}
+            {" | "}
             <Suspense fallback={null}>
               <AuthLinks />
             </Suspense>{" "}
