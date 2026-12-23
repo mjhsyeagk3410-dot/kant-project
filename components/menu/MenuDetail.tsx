@@ -461,12 +461,10 @@ export default function MenuDetail({
         </section>
       </div>
       {showCartPopup && (
-        // 배경: 화면 전체를 반투명하게 덮고, 클릭하면 닫힘
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
           onClick={() => setShowCartPopup(false)}
         >
-          {/* 팝업 박스: 안쪽 클릭은 닫히지 않게 막음 */}
           <div
             role="dialog"
             aria-modal="true"
@@ -476,13 +474,25 @@ export default function MenuDetail({
             <p className="text-[16px] font-bold text-black">
               {menu.name}이(가) 장바구니에 담겼습니다.
             </p>
-            <button
-              type="button"
-              onClick={() => setShowCartPopup(false)}
-              className="mt-5 w-full cursor-pointer rounded-lg bg-[#8D262F] py-3 text-[16px] font-bold text-white hover:opacity-95"
-            >
-              확인
-            </button>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCartPopup(false)}
+                className="flex-1 cursor-pointer rounded-lg border border-gray-300 bg-white py-3 text-[15px] font-bold text-gray-700 hover:bg-gray-50"
+              >
+                계속 쇼핑
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCartPopup(false);
+                  router.push("/cart");
+                }}
+                className="flex-1 cursor-pointer rounded-lg bg-[#8D262F] py-3 text-[15px] font-bold text-white hover:opacity-95"
+              >
+                장바구니로 이동
+              </button>
+            </div>
           </div>
         </div>
       )}
