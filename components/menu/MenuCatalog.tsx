@@ -66,26 +66,35 @@ export default function MenuCatalog({
     return map;
   }, [pattyBadges]);
 
-  const getCardBadges = (menu: Menu) => {
-    const names = new Set<string>();
+  const getCardBadge = (menu: Menu) => {
     const category = (menu.category ?? "").trim();
-    const text = `${category} ${menu.name}`;
 
-    if (category === "치킨버거" || /치킨|닭/.test(text)) names.add("닭고기");
-    if (category === "소고기버거" || /소고기|비프|불고기/.test(text)) {
-      names.add("소고기");
-    }
-    if (category === "콩고기버거" || /콩고기|베지/.test(text)) {
-      names.add("콩고기");
-    }
-    if (category === "씨푸드버거" || /새우|쉬림프|씨푸드/.test(text)) {
-      names.add("쉬림프");
+    let name: string | null = null;
+    if (
+      category === "치킨버거" ||
+      category === "닭고기" ||
+      category === "치킨"
+    ) {
+      name = "닭고기";
+    } else if (category === "소고기버거" || category === "소고기") {
+      name = "소고기";
+    } else if (category === "콩고기버거" || category === "콩고기") {
+      name = "콩고기";
+    } else if (
+      category === "씨푸드버거" ||
+      category === "쉬림프" ||
+      category === "새우" ||
+      category === "씨푸드"
+    ) {
+      name = "쉬림프";
     }
 
-    return Array.from(names).map((name) => ({
+    if (!name) return null;
+
+    return {
       name,
       imageUrl: LOCAL_PATTY_BADGE_SRC[name] ?? badgeImageMap.get(name) ?? null,
-    }));
+    };
   };
 
   const burgerMenus = useMemo(
@@ -248,7 +257,7 @@ export default function MenuCatalog({
       ) : (
         <section className="mt-6 grid grid-cols-4 gap-4">
           {filteredMenus.map((menu) => {
-            const cardBadges = getCardBadges(menu);
+            const cardBadge = getCardBadge(menu);
 
             return (
               <article
@@ -256,22 +265,17 @@ export default function MenuCatalog({
                 className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
               >
                 <Link href={`/menu/${menu.id}`} className="flex flex-col">
-                  {cardBadges.length > 0 && (
-                    <div className="mb-2 flex flex-wrap items-center justify-end gap-1.5">
-                      {cardBadges.map((badge) =>
-                        badge.imageUrl ? (
-                          <img
-                            key={badge.name}
-                            src={badge.imageUrl}
-                            alt={`${badge.name} 패티 배지`}
-                            title={badge.name}
-                            className="h-8 w-8 shrink-0 rounded-full object-cover"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : null,
-                      )}
+                  {cardBadge?.imageUrl && (
+                    <div className="mb-2 flex items-center justify-end">
+                      <img
+                        src={cardBadge.imageUrl}
+                        alt={`${cardBadge.name} 패티 배지`}
+                        title={cardBadge.name}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
                     </div>
                   )}
 

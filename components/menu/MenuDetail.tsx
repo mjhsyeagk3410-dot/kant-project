@@ -37,6 +37,13 @@ const PATTY_OPTIONS: StepperOption[] = [
   { id: "soy", label: "콩고기", price: 1000 },
 ];
 
+const PATTY_BADGE_SRC: Record<string, string> = {
+  chicken: "/badges/badge_chicken.png",
+  beef: "/badges/badge_beef.png",
+  soy: "/badges/badge_soy.png",
+  shrimp: "/badges/badge_shrimp.png",
+};
+
 const DRINK_OPTIONS: StepperOption[] = [
   { id: "cola", label: "콜라", price: 0 },
   { id: "zero-cola", label: "제로 콜라", price: 500 },
@@ -170,6 +177,17 @@ export default function MenuDetail({
     sideCounts,
   ]);
 
+  // 추가된 패티 종류만 중복 없이 추출 (최대 4개)
+  const activePattyBadges = useMemo(() => {
+    return PATTY_OPTIONS.filter((item) => (pattyCounts[item.id] ?? 0) > 0).map(
+      (item) => ({
+        id: item.id,
+        label: item.label,
+        src: PATTY_BADGE_SRC[item.id],
+      }),
+    );
+  }, [pattyCounts]);
+
   const buildCartDraft = (): CartDraftItem => ({
     menuId: menu.id,
     name: menu.name,
@@ -246,6 +264,22 @@ export default function MenuDetail({
             <p className="mt-2 text-center text-[14px] text-gray-600">
               {menu.description}
             </p>
+          )}
+          {activePattyBadges.length > 0 && (
+            <div className="mt-4 flex items-center justify-center gap-3">
+              {activePattyBadges.map((badge) => (
+                <img
+                  key={badge.id}
+                  src={badge.src}
+                  alt={`${badge.label} 패티 배지`}
+                  title={badge.label}
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ))}
+            </div>
           )}
         </section>
 
