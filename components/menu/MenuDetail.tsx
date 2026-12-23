@@ -18,6 +18,8 @@ interface MenuDetailProps {
 
 type PattyKey = "chicken" | "beef" | "soy" | "shrimp";
 
+// /cart 페이지와 공유하는 localStorage 키.
+// 저장 객체의 필드명(menuId, unitPrice, totalAmount 등) 변경 시 /cart 파싱 로직도 함께 수정해야 함.
 const CART_STORAGE_KEY = "kant_burger_cart";
 
 const BREAD_OPTIONS = [
@@ -28,6 +30,8 @@ const BREAD_OPTIONS = [
   { id: "honey_oat", label: "허니오트", price: 500 },
 ] as const;
 
+// 시안 기준 패티 뱃지(이미지 하단) 노출용 상수.
+// 동일 패티를 여러 개 담아도 중복 없이 최대 4종만 표시함.
 const PATTY_OPTIONS: {
   key: PattyKey;
   label: string;
@@ -143,6 +147,7 @@ export default function MenuDetail({
   const unitPrice = menu.basePrice + optionTotal;
   const totalAmount = unitPrice * quantity;
 
+  // 같은 패티를 2개 이상 추가해도 뱃지는 종류별 1개씩, 최대 4종만 노출
   const activePattyBadges = useMemo(
     () =>
       PATTY_OPTIONS.filter((item) => (patties[item.key] ?? 0) > 0).slice(0, 4),
@@ -177,6 +182,8 @@ export default function MenuDetail({
     }));
   };
 
+  // 현재 상세페이지의 선택 폼(옵션·수량·주문 내역)만 초기화함.
+  // 이미 localStorage(kant_burger_cart)에 저장된 장바구니 내역은 건드리지 않음.
   const resetSelectionState = () => {
     setBreadId("basic");
     setPatties({ chicken: 0, beef: 0, soy: 0, shrimp: 0 });
@@ -186,6 +193,8 @@ export default function MenuDetail({
     onResetOptions?.();
   };
 
+  // 장바구니 저장 시점: '장바구니 담기' 버튼 클릭 직후 호출됨.
+  // (기존 '동일 메뉴 추가' 기능은 기획 변경으로 제거됨)
   const persistToCart = () => {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     const currentCart = raw ? JSON.parse(raw) : [];
@@ -240,6 +249,8 @@ export default function MenuDetail({
     router.push("/menu");
   };
 
+  // '확인' 클릭 시 장바구니로 자동 이동하지 않고 폼만 비움.
+  // 장바구니 이동은 우측 하단 장바구니 아이콘(또는 상단 헤더) 클릭으로 유도함.
   const handleConfirmModal = () => {
     resetSelectionState();
     setIsCartModalOpen(false);
