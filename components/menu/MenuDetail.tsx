@@ -249,7 +249,7 @@ export default function MenuDetail({
     <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* 좌측: 이미지, 메뉴명, 설명, 선택된 패티 뱃지(최대 4종 중복 제거) */}
       <div className="flex flex-col items-center lg:col-span-5">
-        <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-neutral-200">
+        <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden bg-neutral-200">
           {menu.imageUrl ? (
             <img
               src={menu.imageUrl}
