@@ -3,6 +3,12 @@ import MenuCatalog from "@/components/menu/MenuCatalog";
 import { pool } from "@/lib/db";
 import type { DbBurgerCategory, Menu, MenuType } from "@/types/menu";
 
+export type PattyBadgeItem = {
+  id: number;
+  name: string;
+  image_url: string | null;
+};
+
 type MenuRow = {
   id: number;
   name: string;
@@ -41,6 +47,14 @@ async function MenuSection() {
     ORDER BY id ASC
   `);
 
+  const pattyBadges: PattyBadgeItem[] = result.rows
+    .filter((row) => row.menu_type === "patty")
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      image_url: row.image_url,
+    }));
+
   const initialMenus: Menu[] = result.rows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -50,7 +64,7 @@ async function MenuSection() {
     image_url: row.image_url,
   }));
 
-  return <MenuCatalog initialMenus={initialMenus} />;
+  return <MenuCatalog initialMenus={initialMenus} pattyBadges={pattyBadges} />;
 }
 
 export default function Home() {
