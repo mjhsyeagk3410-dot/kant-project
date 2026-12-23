@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { getUserProfile } from "@/lib/auth";
 import ProfileForm from "./ProfileForm";
+import PasswordForm from "./PasseodForm";
 
 export default function MyPage() {
   return (
@@ -22,5 +23,11 @@ async function Profile() {
   const profile = await getUserProfile(session.userId);
   if (!profile) redirect("/login");
 
-  return <ProfileForm profile={profile} />;
+  return (
+    <>
+      <ProfileForm profile={profile} />
+      <h2>비밀번호 변경</h2>
+      <PasswordForm />
+    </>
+  );
 }
