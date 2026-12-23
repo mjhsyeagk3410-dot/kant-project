@@ -474,7 +474,7 @@ export default function MenuDetail({
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-[16px] font-bold text-black">
-              {menu.name}이(가) 장바구니에 담겼습니다.
+              {menu.name}이(가) 장바구니에 임시로 담겼습니다.
             </p>
             <button
               type="button"
