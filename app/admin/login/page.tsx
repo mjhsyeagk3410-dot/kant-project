@@ -7,32 +7,44 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [state, formAction, pending] = useActionState(login, undefined);
   return (
-    <>
-      <form action={formAction}>
-        <h1>아이디</h1>
+    <main className="flex flex-1 items-center justify-center py-20">
+      <form action={formAction} className="flex w-72 flex-col gap-2">
+        <h2 className="mb-4 text-center text-xl font-bold">관리자 로그인</h2>
+
+        <h1 className="font-bold">아이디</h1>
         <input
           name="id"
           id="userId"
           placeholder="아이디를 입력하세요"
+          className="basic px-3"
           required
         />
-        <h1>비밀 번호</h1>
-        <input
-          name="password"
-          id="password"
-          type={show ? "text" : "password"}
-          placeholder="비밀번호를 입력하세요"
-          required
-        />
-        {state?.error && <p>{state.error}</p>}
-        <button type="button" onClick={() => setShow((v) => !v)}>
-          {show ? "숨기기" : "보기"}
-        </button>
 
-        <button disabled={pending} className="btn">
+        <h1 className="mt-2 font-bold">비밀번호</h1>
+        <div className="relative">
+          <input
+            name="password"
+            id="password"
+            type={show ? "text" : "password"}
+            placeholder="비밀번호를 입력하세요"
+            className="basic px-3 pr-16"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500"
+          >
+            {show ? "숨기기" : "보기"}
+          </button>
+        </div>
+
+        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+
+        <button disabled={pending} className="btn mt-4 text-white">
           로그인
         </button>
       </form>
-    </>
+    </main>
   );
 }
