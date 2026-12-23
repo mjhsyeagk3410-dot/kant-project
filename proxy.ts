@@ -34,7 +34,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/carts")) {
+  if (pathname.startsWith("/cart")) {
     if (!session) {
       return NextResponse.redirect(new URL("/login", req.url));
     }
