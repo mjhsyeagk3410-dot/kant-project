@@ -650,9 +650,15 @@ export default function MenuDetail({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md border border-neutral-800 bg-white p-7 text-center shadow-lg">
-            <p className="mb-6 text-base font-semibold text-neutral-900">
-              로그인 후 장바구니에 담을 수 있습니다.
+          {/* 팝업 박스: 안쪽 클릭은 닫히지 않게 막음 */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-80 rounded-lg bg-white p-6 text-center shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[16px] font-bold text-black">
+              {menu.name}이(가) 장바구니에 임시로 담겼습니다.
             </p>
             <button
               type="button"

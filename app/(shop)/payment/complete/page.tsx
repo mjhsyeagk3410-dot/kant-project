@@ -33,13 +33,13 @@ export default function PaymentCompletePage({
         <div className="mt-24 flex gap-40">
           <Link
             href="/"
-            className="border border-gray-500 py-5 w-80 rounded-lg"
+            className="border border-gray-500 py-5 w-80 rounded-lg text-center"
           >
             홈으로 이동
           </Link>
           <Link
             href="/orders"
-            className="border border-gray-500 py-5 w-80 rounded-lg"
+            className="border border-gray-500 py-5 w-80 rounded-lg text-center bg-[#922731] text-white"
           >
             결제 내역
           </Link>
