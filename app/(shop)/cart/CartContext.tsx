@@ -4,16 +4,71 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
-  ViewTransitionPseudoElement,
   type ReactNode,
 } from "react";
-import { CartItem } from "./types";
-import { mockCart } from "./mockCart";
+import type { CartItem, CartOption } from "@/app/(shop)/cart/types";
+import {
+  PATTY_OPTIONS,
+  DRINK_OPTIONS,
+  SIDE_OPTIONS,
+  CART_STORAGE_KEY,
+  type CartDraftItem,
+  type StepperOption,
+} from "@/app/(shop)/cart/cartOptions";
 
-// 데이터 보관함에 들어갈 타입
+type StoredItem = CartDraftItem & { cartId: number };
+
+function countsToOptions(
+  counts: Record<string, number>,
+  list: StepperOption[],
+): CartOption[] {
+  return list
+    .filter((option) => (counts[option.id] ?? 0) > 0)
+    .map((option) => ({
+      name: option.label, // "치킨"
+      price: option.price, // 1000
+      count: counts[option.id], // 1
+    }));
+}
+
+//
+function toCartItem(item: StoredItem): CartItem {
+  const breadOption: CartOption[] =
+    item.bread && item.bread.id !== "basic"
+      ? [
+          {
+            name: `빵 변경(${item.bread.label})`,
+            price: item.bread.price,
+            count: 1,
+          },
+        ]
+      : [];
+
+  return {
+    id: item.cartId,
+    menu: {
+      id: item.menuId,
+      name: item.name,
+      price: item.price,
+      image: item.imageUrl ?? undefined,
+    },
+    // 빵 + 패티 + 음료 + 사이드를 한 배열로 합치기
+    options: [
+      ...breadOption,
+      ...countsToOptions(item.pattyCounts, PATTY_OPTIONS),
+      ...countsToOptions(item.drinkCounts, DRINK_OPTIONS),
+      ...countsToOptions(item.sideCounts, SIDE_OPTIONS),
+    ],
+    quantity: item.quantity,
+  };
+}
+
 type CartContextType = {
   cart: CartItem[];
+  isLoaded: boolean;
+  reloadCart: () => void;
   increase: (id: number) => void;
   decrease: (id: number) => void;
   removeItem: (id: number) => void;
@@ -25,12 +80,45 @@ const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   // 메뉴 담기 기능이 연결되면 mockItem -> []로 변경
-  const [cart, setCart] = useState<CartItem[]>(mockCart);
+  const [items, setItems] = useState<StoredItem[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  const reloadCart = () => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      const parsed: (CartDraftItem & { cartId?: number })[] = saved
+        ? JSON.parse(saved)
+        : [];
+
+      const withId: StoredItem[] = parsed.map((item, index) => ({
+        ...item,
+        cartId: item.cartId ?? Date.now() + index,
+      }));
+
+      setItems(withId);
+    } catch {
+      setItems([]);
+    }
+    setIsLoaded(true);
+  };
+
+  // 처음 한 번 읽기
+  useEffect(() => {
+    reloadCart();
+    // eslint
+  }, []);
+
+  // ── items가 바뀔 때마다: localStorage에 저장 ──
+  // (수량 변경·삭제·비우기를 하면 새로고침해도 유지되도록)
+  useEffect(() => {
+    if (!isLoaded) return;
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  }, [items, isLoaded]);
 
   const decrease = (id: number) => {
-    setCart((prev) =>
+    setItems((prev) =>
       prev.map((item) =>
-        item.id === id && item.quantity > 1
+        item.cartId === id && item.quantity > 1
           ? { ...item, quantity: item.quantity - 1 }
           : item,
       ),
@@ -38,22 +126,32 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const increase = (id: number) => {
-    setCart((prev) =>
+    setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
+        item.cartId === id ? { ...item, quantity: item.quantity + 1 } : item,
       ),
     );
   };
 
   const removeItem = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+    setItems((prev) => prev.filter((item) => item.cartId !== id));
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => setItems([]);
+
+  const cart = items.map(toCartItem);
 
   return (
     <CartContext.Provider
-      value={{ cart, increase, decrease, removeItem, clearCart }}
+      value={{
+        cart,
+        isLoaded,
+        reloadCart,
+        increase,
+        decrease,
+        removeItem,
+        clearCart,
+      }}
     >
       {children}
     </CartContext.Provider>
