@@ -93,11 +93,11 @@ export default function PaymentPage() {
   // 결제화면
   return (
     <main className="mx-auto w-full max-w-content py-10">
-      <h1 className="text-2xl">결제하기</h1>
+      <h1 className="text-3xl">결제하기</h1>
 
       {/* 배달 정보 */}
       <section>
-        <h2>배달 정보</h2>
+        <h2 className="mt-8 pb-4 text-lg font-bold">배달 정보</h2>
         <div>
           <div className="flex items-center">
             <label htmlFor="name" className="w-36">
