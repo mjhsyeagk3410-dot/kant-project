@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CartOption } from "@/app/(shop)/cart/types";
+import { CartDraftItem } from "@/app/(shop)/cart/cartOptions";
 
 interface MenuDetailProps {
   menu: {
@@ -199,32 +201,16 @@ export default function MenuDetail({
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     const currentCart = raw ? JSON.parse(raw) : [];
 
-    const nextItem = {
-      menuId: menu.id,
-      menuName: menu.name,
+    const nextItem: CartDraftItem = {
+      menuId: Number(menu.id),
+      name: menu.name,
+      price: menu.basePrice,
       bread: selectedBread,
-      patties: selectedPattyLines.map((item) => ({
-        key: item.key,
-        label: item.label,
-        count: patties[item.key],
-        price: item.price,
-      })),
-      drinks: selectedDrinkLines.map((item) => ({
-        id: item.id,
-        label: item.label,
-        count: drinks[item.id],
-        price: item.price,
-      })),
-      sides: selectedSideLines.map((item) => ({
-        id: item.id,
-        label: item.label,
-        count: sides[item.id],
-        price: item.price,
-      })),
+      pattyCounts: patties,
+      drinkCounts: drinks,
+      sideCounts: sides,
       quantity,
-      unitPrice,
       totalAmount,
-      createdAt: new Date().toISOString(),
     };
 
     window.localStorage.setItem(
