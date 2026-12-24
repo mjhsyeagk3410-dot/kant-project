@@ -1,8 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { getSession } from "@/lib/session";
-import { updateUserProfile, changePassword } from "@/lib/auth";
+import { getSession, deleteSession } from "@/lib/session";
+import { updateUserProfile, changePassword, deleteUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 export async function updateProfile(
   prevState: { error?: string; message?: string } | undefined,
@@ -57,4 +58,27 @@ export async function updatePassword(
   if (!changed) return { error: "현재 비밀 번호가 올바르지 않습니다." };
 
   return { message: "비밀번호가 변경되었습니다." };
+}
+
+export async function withdraw(
+  prevState: { error?: string } | undefined,
+  formData: FormData,
+) {
+  const session = await getSession();
+  if (!session) return { error: "로그인이 필요합니다." };
+
+  if (session.role === "admin")
+    return { error: "관리자 계정은 탈퇴할 수 없습니다." };
+
+  const password = formData.get("password") as string;
+  if (!password) return { error: "비밀번호를 입력하세요." };
+
+  if (formData.get("agree") !== "on")
+    return { error: "탈퇴 안내에 동의해 주세요." };
+
+  const deleted = await deleteUser(session.userId, password);
+  if (!deleted) return { error: "비밀번호가 올바르지 않습니다." };
+
+  await deleteSession();
+  redirect("/");
 }
