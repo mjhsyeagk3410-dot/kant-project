@@ -149,9 +149,10 @@ export default function MenuCatalog({
   return (
     <div className="mx-auto w-full max-w-7xl bg-white">
       {/* 1단 탭: 대분류 (전체 / 추천메뉴 / 신상품) */}
-      <div className="border-b border-[#8D262F]">
+      {/* 1단 탭: 대분류 */}
+      <div className="border-b border-[#8D262F]/40">
         <div className="flex items-end justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             {MAJOR_CATEGORIES.map((major) => {
               const isActive = selectedMajor === major;
               return (
@@ -162,7 +163,7 @@ export default function MenuCatalog({
                     setSelectedMajor(major);
                     setSelectedCategory("전체");
                   }}
-                  className={`cursor-pointer rounded-t-lg px-8 py-3 text-base font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-t-xl px-5 py-2 text-sm font-semibold transition-colors ${
                     isActive
                       ? "bg-[#8D262F] text-white"
                       : "text-gray-700 hover:text-[#8D262F]"
@@ -173,55 +174,43 @@ export default function MenuCatalog({
               );
             })}
           </div>
-          <p className="shrink-0 whitespace-nowrap pb-2 text-sm text-gray-400">
+          <p className="shrink-0 whitespace-nowrap pb-2 text-sm text-gray-500">
             총 {filteredMenus.length}개
           </p>
         </div>
       </div>
 
-      {/* 2단 탭: 소분류 (전체 / 치킨버거 / 소고기버거 / 콩고기버거 / 씨푸드버거) */}
-      <div className="flex items-center gap-8 border-b border-gray-200 px-2 py-3">
-        {SUB_CATEGORIES.map((category) => {
-          const isActive = selectedCategory === category;
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setSelectedCategory(category)}
-              className={`cursor-pointer text-sm transition-colors ${
-                isActive
-                  ? "font-bold text-[#8D262F]"
-                  : "font-medium text-gray-600 hover:text-[#8D262F]"
-              }`}
-            >
-              {category}
-            </button>
-          );
-        })}
-      </div>
+      {/* 2단 영역: 소분류 + 검색창 한 줄 배치 */}
+      <div className="mb-12 flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-6">
+          {SUB_CATEGORIES.map((category) => {
+            const isActive = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`cursor-pointer text-sm transition-colors ${
+                  isActive
+                    ? "font-bold text-[#8D262F]"
+                    : "text-gray-600 hover:text-[#8D262F]"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* 검색 입력 UI */}
-      <div className="mt-4 flex justify-end">
-        <div className="relative flex w-80 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 focus-within:border-[#8D262F]">
+        <div className="relative w-full sm:w-80 lg:w-96">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="메뉴명을 검색해 보세요"
-            aria-label="메뉴 검색"
-            className="w-full pr-7 text-sm font-normal text-black placeholder:text-gray-400 outline-none"
+            className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="검색어 지우기"
-              className="mr-1 cursor-pointer text-xs text-gray-400 hover:text-gray-700"
-            >
-              ✕
-            </button>
-          )}
-          <span aria-hidden="true" className="text-gray-700">
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">
             🔍
           </span>
         </div>

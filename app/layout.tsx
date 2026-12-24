@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </header>
 
           {/* 페이지별 콘텐츠 영역 (배너 + 메인 콘텐츠는 page.tsx에서 작성) */}
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 pt-6 sm:pt-8">{children}</main>
         </CartProvider>
       </body>
     </html>
