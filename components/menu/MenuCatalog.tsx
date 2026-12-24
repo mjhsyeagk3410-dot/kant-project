@@ -4,8 +4,15 @@ import { useMemo, useState } from "react";
 import type { Menu, Menucategory } from "@/types/menu";
 import Link from "next/link";
 
+export type PattyBadgeItem = {
+  id: number;
+  name: string;
+  image_url: string | null;
+};
+
 type MenuCatalogProps = {
   initialMenus: Menu[];
+  pattyBadges?: PattyBadgeItem[];
 };
 
 type MajorCategory = "전체" | "추천메뉴" | "신상품";
@@ -27,17 +34,68 @@ const SUB_CATEGORIES: Menucategory[] = [
   "씨푸드버거",
 ];
 
+const LOCAL_PATTY_BADGE_SRC: Record<string, string> = {
+  닭고기: "/badges/badge_chicken.png",
+  소고기: "/badges/badge_beef.png",
+  콩고기: "/badges/badge_soy.png",
+  쉬림프: "/badges/badge_shrimp.png",
+};
+
 // DB 컬럼 추가 전 임시 판별 기준
 const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
 
-export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
+export default function MenuCatalog({
+  initialMenus,
+  pattyBadges = [],
+}: MenuCatalogProps) {
   const [selectedMajor, setSelectedMajor] = useState<MajorCategory>("전체");
   const [selectedCategory, setSelectedCategory] =
     useState<Menucategory>("전체");
   const [searchQuery, setSearchQuery] = useState("");
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const badgeImageMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const badge of pattyBadges) {
+      if (badge.image_url) {
+        map.set(badge.name.trim(), badge.image_url);
+      }
+    }
+    return map;
+  }, [pattyBadges]);
+
+  const getCardBadge = (menu: Menu) => {
+    const category = (menu.category ?? "").trim();
+
+    let name: string | null = null;
+    if (
+      category === "치킨버거" ||
+      category === "닭고기" ||
+      category === "치킨"
+    ) {
+      name = "닭고기";
+    } else if (category === "소고기버거" || category === "소고기") {
+      name = "소고기";
+    } else if (category === "콩고기버거" || category === "콩고기") {
+      name = "콩고기";
+    } else if (
+      category === "씨푸드버거" ||
+      category === "쉬림프" ||
+      category === "새우" ||
+      category === "씨푸드"
+    ) {
+      name = "쉬림프";
+    }
+
+    if (!name) return null;
+
+    return {
+      name,
+      imageUrl: LOCAL_PATTY_BADGE_SRC[name] ?? badgeImageMap.get(name) ?? null,
+    };
+  };
 
   const burgerMenus = useMemo(
     () =>
@@ -198,35 +256,53 @@ export default function MenuCatalog({ initialMenus }: MenuCatalogProps) {
         </div>
       ) : (
         <section className="mt-6 grid grid-cols-4 gap-4">
-          {filteredMenus.map((menu) => (
-            <article
-              key={menu.id}
-              className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
-            >
-              <Link href={`/menu/${menu.id}`} className="flex flex-col">
-                <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
-                  {menu.image_url ? (
-                    <img
-                      src={menu.image_url}
-                      alt={menu.name}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
-                      이미지 없음
+          {filteredMenus.map((menu) => {
+            const cardBadge = getCardBadge(menu);
+
+            return (
+              <article
+                key={menu.id}
+                className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
+              >
+                <Link href={`/menu/${menu.id}`} className="flex flex-col">
+                  {cardBadge?.imageUrl && (
+                    <div className="mb-2 flex items-center justify-end">
+                      <img
+                        src={cardBadge.imageUrl}
+                        alt={`${cardBadge.name} 패티 배지`}
+                        title={cardBadge.name}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
                     </div>
                   )}
-                </div>
-                <h2 className="mt-3 text-[20px] font-bold text-black">
-                  {menu.name}
-                </h2>
-                <p className="mt-1 text-[16px] text-gray-700">
-                  {menu.price.toLocaleString()}원
-                </p>
-              </Link>
-            </article>
-          ))}
+
+                  <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
+                    {menu.image_url ? (
+                      <img
+                        src={menu.image_url}
+                        alt={menu.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
+                        이미지 없음
+                      </div>
+                    )}
+                  </div>
+                  <h2 className="mt-3 text-[20px] font-bold text-black">
+                    {menu.name}
+                  </h2>
+                  <p className="mt-1 text-[16px] text-gray-700">
+                    {menu.price.toLocaleString()}원
+                  </p>
+                </Link>
+              </article>
+            );
+          })}
         </section>
       )}
     </div>
