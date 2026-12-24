@@ -116,7 +116,7 @@ export default function Signup() {
 
         <button
           disabled={pending || !idCheck?.ok}
-          className="btn mt-4 text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn mt-4 text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           가입하기
         </button>

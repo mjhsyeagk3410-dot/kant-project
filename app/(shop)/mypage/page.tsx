@@ -4,6 +4,7 @@ import { getSession } from "@/lib/session";
 import { getUserProfile } from "@/lib/auth";
 import ProfileForm from "./ProfileForm";
 import PasswordForm from "./PasswordForm";
+import WithdrawForm from "./WithdrawForm";
 
 export default function MyPage() {
   return (
@@ -28,6 +29,7 @@ async function Profile() {
     <div className="mt-8 flex flex-col gap-16">
       <ProfileForm profile={profile} />
       <PasswordForm />
+      <WithdrawForm />
     </div>
   );
 }

@@ -107,3 +107,12 @@ export async function changePassword(
   );
   return rowCount === 1;
 }
+
+export async function deleteUser(id: string, password: string) {
+  const { rowCount } = await pool.query(
+    `delete from users
+        where id = $1 and password = crypt($2, password)`,
+    [id, password],
+  );
+  return rowCount === 1;
+}

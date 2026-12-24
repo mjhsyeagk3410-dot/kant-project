@@ -42,7 +42,10 @@ export default function Login() {
 
         {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
 
-        <button disabled={pending} className="btn mt-4 text-white">
+        <button
+          disabled={pending}
+          className="btn mt-4 text-white cursor-pointer"
+        >
           로그인
         </button>
 
