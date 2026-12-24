@@ -24,7 +24,8 @@ function readSession(value: string | undefined) {
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (req.nextUrl.pathname === "/admin/login") return NextResponse.next();
+  if (req.nextUrl.pathname === "/admin/login" || pathname === "/admin/denied")
+    return NextResponse.next();
 
   const session = readSession(req.cookies.get("session")?.value);
   if (pathname.startsWith("/mypage")) {
@@ -51,8 +52,9 @@ export function proxy(req: NextRequest) {
   if (!session) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
+
   if (session.role !== "admin") {
-    return NextResponse.redirect(new URL("/", req.url));
+    return NextResponse.redirect(new URL("/admin/denied", req.url));
   }
   return NextResponse.next();
 }
