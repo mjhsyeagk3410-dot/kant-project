@@ -149,7 +149,6 @@ export default function MenuCatalog({
   return (
     <div className="mx-auto w-full max-w-7xl bg-white">
       {/* 1단 탭: 대분류 (전체 / 추천메뉴 / 신상품) */}
-      {/* 1단 탭: 대분류 */}
       <div className="border-b border-[#8D262F]/40">
         <div className="flex items-end justify-between gap-3">
           <div className="flex items-center gap-4">
@@ -244,7 +243,7 @@ export default function MenuCatalog({
           </div>
         </div>
       ) : (
-        <section className="mt-6 grid grid-cols-4 gap-4">
+        <section className="mt-6 min-h-[820px] grid grid-cols-4 gap-4">
           {filteredMenus.map((menu) => {
             const cardBadge = getCardBadge(menu);
 

@@ -40,3 +40,7 @@ body {
     @apply rounded-lg border border-gray-800 w-72 py-4;
   }
 }
+
+html {
+  scrollbar-gutter: stable;
+}
