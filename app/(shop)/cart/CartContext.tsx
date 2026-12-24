@@ -65,6 +65,36 @@ function toCartItem(item: StoredItem): CartItem {
   };
 }
 
+// 같은 메뉴+옵션인지 비교 확인
+function getItemKey(item: CartDraftItem) {
+  const pick = (counts: Record<string, number>) =>
+    Object.entries(counts ?? {})
+      .filter(([, n]) => n > 0)
+      .sort(([a], [b]) => a.localeCompare(b));
+
+  return JSON.stringify([
+    item.menuId,
+    item.bread?.id ?? "basic",
+    pick(item.pattyCounts),
+    pick(item.drinkCounts),
+    pick(item.sideCounts),
+  ]);
+}
+
+// 같은 메뉴+옵션이면 수량 합치기
+function mergeSameItems(list: StoredItem[]): StoredItem[] {
+  const merged: StoredItem[] = [];
+  for (const item of list) {
+    const same = merged.find((m) => getItemKey(m) === getItemKey(item));
+    if (same) {
+      same.quantity += item.quantity;
+    } else {
+      merged.push({ ...item }); // 복사해서 넣기 (원본은 건드리지 않음)
+    }
+  }
+  return merged;
+}
+
 type CartContextType = {
   cart: CartItem[];
   isLoaded: boolean;
@@ -95,7 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         cartId: item.cartId ?? Date.now() + index,
       }));
 
-      setItems(withId);
+      setItems(mergeSameItems(withId));
     } catch {
       setItems([]);
     }
