@@ -15,9 +15,14 @@ type MenuCatalogProps = {
   pattyBadges?: PattyBadgeItem[];
 };
 
-type MajorCategory = "전체" | "추천메뉴" | "신상품";
+type MajorCategory = "전체" | "커스텀" | "추천메뉴" | "신상품";
 
-const MAJOR_CATEGORIES: MajorCategory[] = ["전체", "추천메뉴", "신상품"];
+const MAJOR_CATEGORIES: MajorCategory[] = [
+  "전체",
+  "커스텀",
+  "추천메뉴",
+  "신상품",
+];
 
 const CATEGORY_TO_DB: Record<string, string[]> = {
   치킨버거: ["닭고기", "치킨"],
@@ -115,6 +120,10 @@ export default function MenuCatalog({
 
   const filteredMenus = useMemo(() => {
     return burgerMenus.filter((menu) => {
+      if (selectedMajor === "커스텀") {
+        return false;
+      }
+
       if (selectedMajor === "추천메뉴" && !RECOMMENDED_MENU_IDS.has(menu.id)) {
         return false;
       }
