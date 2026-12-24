@@ -40,12 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   >
                     메뉴
                   </Link>
-                  <Link
+                  {/* <Link
                     href="/events"
                     className="hover:text-[#7B1E26] transition-colors"
                   >
                     이벤트
-                  </Link>
+                  </Link> */}
                 </nav>
               </div>
 
