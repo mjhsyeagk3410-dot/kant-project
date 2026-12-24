@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CartOption } from "@/app/(shop)/cart/types";
 import { CartDraftItem } from "@/app/(shop)/cart/cartOptions";
+import Image from "next/image";
 
 interface MenuDetailProps {
   menu: {
@@ -278,7 +278,7 @@ export default function MenuDetail({
       <div className="flex flex-col items-center lg:col-span-5">
         <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden bg-neutral-200">
           {menu.imageUrl ? (
-            <img
+            <Image
               src={menu.imageUrl}
               alt={menu.name}
               className="h-full w-full object-cover"
@@ -300,7 +300,7 @@ export default function MenuDetail({
         {activePattyBadges.length > 0 && (
           <div className="mt-4 flex items-center justify-center gap-3">
             {activePattyBadges.map((badge) => (
-              <img
+              <Image
                 key={badge.key}
                 src={badge.badgeSrc}
                 alt={`${badge.label} 패티`}
