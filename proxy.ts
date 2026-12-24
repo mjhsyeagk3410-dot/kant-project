@@ -41,6 +41,13 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname.startsWith("/orders")) {
+    if (!session) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+    return NextResponse.next();
+  }
+
   if (!session) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
@@ -51,5 +58,10 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/mypage/:path*", "/cart/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/mypage/:path*",
+    "/cart/:path*",
+    "/orders/:path*",
+  ],
 };
