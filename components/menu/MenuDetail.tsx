@@ -66,6 +66,13 @@ const PATTY_OPTIONS: {
   },
 ];
 
+const TOPPING_OPTIONS = [
+  { id: "cheese", label: "치즈", price: 500 },
+  { id: "onion", label: "양파", price: 500 },
+  { id: "lettuce", label: "양상추", price: 500 },
+  { id: "tomato", label: "토마토", price: 500 },
+] as const;
+
 const DRINK_OPTIONS = [
   { id: "cola", label: "콜라", price: 0 },
   { id: "cider", label: "사이다", price: 0 },
@@ -145,7 +152,26 @@ export default function MenuDetail({
     [sides],
   );
 
-  const optionTotal = selectedBread.price + pattyTotal + drinkTotal + sideTotal;
+  const [toppings, setToppings] = useState<Record<string, number>>(() =>
+    createZeroMap(TOPPING_OPTIONS),
+  );
+
+  const toppingTotal = useMemo(
+    () =>
+      TOPPING_OPTIONS.reduce(
+        (sum, item) => sum + (toppings[item.id] ?? 0) * item.price,
+        0,
+      ),
+    [toppings],
+  );
+
+  const optionTotal =
+    selectedBread.price + pattyTotal + toppingTotal + drinkTotal + sideTotal;
+
+  const selectedToppingLines = TOPPING_OPTIONS.filter(
+    (item) => (toppings[item.id] ?? 0) > 0,
+  );
+
   const unitPrice = menu.basePrice + optionTotal;
   const totalAmount = unitPrice * quantity;
 
@@ -189,6 +215,7 @@ export default function MenuDetail({
   const resetSelectionState = () => {
     setBreadId("basic");
     setPatties({ chicken: 0, beef: 0, soy: 0, shrimp: 0 });
+    setToppings(createZeroMap(TOPPING_OPTIONS));
     setDrinks(createZeroMap(DRINK_OPTIONS));
     setSides(createZeroMap(SIDE_OPTIONS));
     setQuantity(1);
@@ -379,6 +406,56 @@ export default function MenuDetail({
             </div>
           </div>
 
+          {/* 4. 옵션 박스 (패티 추가 div 뒤, 음료 추가 div 앞) */}
+          <div className="rounded-md border border-neutral-200 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-bold text-neutral-900">토핑 추가</span>
+              <span className="text-sm font-semibold text-[#7c1d1d]">
+                +{toppingTotal.toLocaleString()}원
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {TOPPING_OPTIONS.map((option) => {
+                const count = toppings[option.id] ?? 0;
+                return (
+                  <div
+                    key={option.id}
+                    className="flex items-center justify-between"
+                  >
+                    <span
+                      className={`text-sm ${
+                        count > 0
+                          ? "font-semibold text-[#7c1d1d]"
+                          : "text-neutral-800"
+                      }`}
+                    >
+                      {option.label} (+{option.price.toLocaleString()}원)
+                    </span>
+                    <div className="flex items-center border border-neutral-300">
+                      <button
+                        type="button"
+                        onClick={() => adjustCount(setToppings, option.id, -1)}
+                        className="px-2.5 py-1 text-xs"
+                      >
+                        -
+                      </button>
+                      <span className="min-w-8 text-center text-xs font-medium">
+                        {count}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => adjustCount(setToppings, option.id, 1)}
+                        className="px-2.5 py-1 text-xs"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* 음료 추가 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
@@ -539,6 +616,20 @@ export default function MenuDetail({
                 )
               </span>
               <span>{pattyTotal.toLocaleString()}원</span>
+            </div>
+          )}
+
+          {/* 5. 주문 내역 요약 (패티 추가 줄 뒤, 음료 추가 줄 앞) */}
+          {selectedToppingLines.length > 0 && (
+            <div className="flex items-center justify-between text-neutral-700">
+              <span>
+                토핑 추가 (
+                {selectedToppingLines
+                  .map((item) => `${item.label} * ${toppings[item.id]}`)
+                  .join(", ")}
+                )
+              </span>
+              <span>{toppingTotal.toLocaleString()}원</span>
             </div>
           )}
 
