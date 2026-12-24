@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import type { Menu, Menucategory } from "@/types/menu";
 import Link from "next/link";
-import Image from "next/image";
 
 export type PattyBadgeItem = {
   id: number;
@@ -257,10 +256,12 @@ export default function MenuCatalog({
                 <Link href={`/menu/${menu.id}`} className="flex flex-col">
                   {cardBadge?.imageUrl && (
                     <div className="mb-2 flex items-center justify-end">
-                      <Image
+                      <img
                         src={cardBadge.imageUrl}
                         alt={`${cardBadge.name} 패티 배지`}
                         title={cardBadge.name}
+                        width={32}
+                        height={32}
                         className="h-8 w-8 shrink-0 rounded-full object-cover"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
@@ -271,9 +272,11 @@ export default function MenuCatalog({
 
                   <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
                     {menu.image_url ? (
-                      <Image
+                      <img
                         src={menu.image_url}
                         alt={menu.name}
+                        width={400}
+                        height={400}
                         className="h-full w-full object-cover"
                         loading="lazy"
                       />
