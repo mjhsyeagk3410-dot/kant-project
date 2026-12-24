@@ -74,10 +74,10 @@ const TOPPING_OPTIONS = [
 ] as const;
 
 const DRINK_OPTIONS = [
-  { id: "cola", label: "콜라", price: 0 },
-  { id: "cider", label: "사이다", price: 0 },
-  { id: "zero_cola", label: "제로 콜라", price: 500 },
-  { id: "zero_cider", label: "제로 사이다", price: 500 },
+  { id: "cola", label: "콜라", price: 2100 },
+  { id: "cider", label: "사이다", price: 2100 },
+  { id: "zero_cola", label: "제로 콜라", price: 2100 },
+  { id: "zero_cider", label: "제로 사이다", price: 2100 },
 ] as const;
 
 const SIDE_OPTIONS = [
@@ -325,32 +325,36 @@ export default function MenuDetail({
               <span className="text-xs text-neutral-400">택 1</span>
             </div>
             <div className="grid grid-cols-2 gap-y-2.5 sm:grid-cols-3">
-              {BREAD_OPTIONS.map((option) => (
-                <label
-                  key={option.id}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-neutral-900"
-                >
-                  <input
-                    type="radio"
-                    name="bread"
-                    checked={breadId === option.id}
-                    onChange={() => setBreadId(option.id)}
-                    className="accent-[#7c1d1d]"
-                  />
-                  <span
-                    className={
-                      breadId === option.id
-                        ? "font-semibold text-[#7c1d1d]"
-                        : ""
-                    }
+              {BREAD_OPTIONS.map((option) => {
+                const isSelected = breadId === option.id;
+                return (
+                  <label
+                    key={option.id}
+                    htmlFor={`bread-${option.id}`}
+                    className="flex cursor-pointer items-center gap-2 text-sm text-neutral-900"
                   >
-                    {option.label}
-                    {option.price > 0
-                      ? ` (+${option.price.toLocaleString()}원)`
-                      : ""}
-                  </span>
-                </label>
-              ))}
+                    <input
+                      id={`bread-${option.id}`}
+                      type="radio"
+                      name="bread"
+                      value={option.id}
+                      checked={isSelected}
+                      onChange={(e) => setBreadId(e.target.value)}
+                      className="h-4 w-4 cursor-pointer accent-[#7c1d1d]"
+                    />
+                    <span
+                      className={
+                        isSelected ? "font-semibold text-[#7c1d1d]" : ""
+                      }
+                    >
+                      {option.label}
+                      {option.price > 0
+                        ? ` (+${option.price.toLocaleString()}원)`
+                        : ""}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 
@@ -385,7 +389,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustPattyCount(option.key, -1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
                       </button>
@@ -395,7 +399,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustPattyCount(option.key, 1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -409,7 +413,7 @@ export default function MenuDetail({
           {/* 4. 옵션 박스 (패티 추가 div 뒤, 음료 추가 div 앞) */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-bold text-neutral-900">토핑 추가</span>
+              <span className="font-bold text-neutral-900">야채토핑 추가</span>
               <span className="text-sm font-semibold text-[#7c1d1d]">
                 +{toppingTotal.toLocaleString()}원
               </span>
@@ -435,7 +439,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setToppings, option.id, -1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200 px-2.5 py-1 text-xs transition"
                       >
                         -
                       </button>
@@ -445,7 +449,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setToppings, option.id, 1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -490,7 +494,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setDrinks, option.id, -1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
                       </button>
@@ -500,7 +504,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setDrinks, option.id, 1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="px-2.5 py-1 text-xs cursor-pointer select-none transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -540,7 +544,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setSides, option.id, -1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="px-2.5 py-1 text-xs transition cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
                       </button>
@@ -550,7 +554,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setSides, option.id, 1)}
-                        className="px-2.5 py-1 text-xs"
+                        className="px-2.5 py-1 text-xs transition cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -569,7 +573,7 @@ export default function MenuDetail({
             <button
               type="button"
               onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1"
+              className="cursor-pointer select-none px-3 py-1 text-sm transition hover:bg-neutral-100 active:bg-neutral-200"
               aria-label="수량 감소"
             >
               -
@@ -580,7 +584,7 @@ export default function MenuDetail({
             <button
               type="button"
               onClick={() => setQuantity((prev) => prev + 1)}
-              className="px-3 py-1"
+              className="cursor-pointer select-none px-3 py-1 text-sm transition hover:bg-neutral-100 active:bg-neutral-200"
               aria-label="수량 증가"
             >
               +
@@ -592,14 +596,22 @@ export default function MenuDetail({
         <div className="space-y-2 bg-neutral-100 p-5 text-sm">
           <h3 className="font-bold text-neutral-900">주문 내역</h3>
           <div className="flex items-center justify-between border-b border-neutral-300 pb-2 font-semibold">
-            <span>{menu.name}</span>
-            <span>{menu.basePrice.toLocaleString()}원</span>
+            <span>
+              {menu.name}
+              {quantity > 1 ? ` × ${quantity}` : ""}
+            </span>
+            <span>{(menu.basePrice * quantity).toLocaleString()}원</span>
           </div>
 
           {selectedBread.price > 0 && (
             <div className="flex items-center justify-between text-neutral-700">
-              <span>빵 선택 ({selectedBread.label})</span>
-              <span>+{selectedBread.price.toLocaleString()}원</span>
+              <span>
+                빵 선택 ({selectedBread.label}
+                {quantity > 1 ? ` × ${quantity}` : ""})
+              </span>
+              <span>
+                +{(selectedBread.price * quantity).toLocaleString()}원
+              </span>
             </div>
           )}
 
@@ -610,26 +622,28 @@ export default function MenuDetail({
                 {selectedPattyLines
                   .map(
                     (item) =>
-                      `${item.label}(+${item.price.toLocaleString()}원) * ${patties[item.key]}`,
+                      `${item.label}(+${item.price.toLocaleString()}원) * ${(patties[item.key] ?? 0) * quantity}`,
                   )
                   .join(", ")}
                 )
               </span>
-              <span>{pattyTotal.toLocaleString()}원</span>
+              <span>{(pattyTotal * quantity).toLocaleString()}원</span>
             </div>
           )}
 
-          {/* 5. 주문 내역 요약 (패티 추가 줄 뒤, 음료 추가 줄 앞) */}
           {selectedToppingLines.length > 0 && (
             <div className="flex items-center justify-between text-neutral-700">
               <span>
                 토핑 추가 (
                 {selectedToppingLines
-                  .map((item) => `${item.label} * ${toppings[item.id]}`)
+                  .map(
+                    (item) =>
+                      `${item.label} * ${(toppings[item.id] ?? 0) * quantity}`,
+                  )
                   .join(", ")}
                 )
               </span>
-              <span>{toppingTotal.toLocaleString()}원</span>
+              <span>{(toppingTotal * quantity).toLocaleString()}원</span>
             </div>
           )}
 
@@ -638,11 +652,14 @@ export default function MenuDetail({
               <span>
                 음료 추가 (
                 {selectedDrinkLines
-                  .map((item) => `${item.label} * ${drinks[item.id]}`)
+                  .map(
+                    (item) =>
+                      `${item.label} * ${(drinks[item.id] ?? 0) * quantity}`,
+                  )
                   .join(", ")}
                 )
               </span>
-              <span>{drinkTotal.toLocaleString()}원</span>
+              <span>{(drinkTotal * quantity).toLocaleString()}원</span>
             </div>
           )}
 
@@ -651,11 +668,14 @@ export default function MenuDetail({
               <span>
                 사이드 추가 (
                 {selectedSideLines
-                  .map((item) => `${item.label} * ${sides[item.id]}`)
+                  .map(
+                    (item) =>
+                      `${item.label} * ${(sides[item.id] ?? 0) * quantity}`,
+                  )
                   .join(", ")}
                 )
               </span>
-              <span>{sideTotal.toLocaleString()}원</span>
+              <span>{(sideTotal * quantity).toLocaleString()}원</span>
             </div>
           )}
         </div>
