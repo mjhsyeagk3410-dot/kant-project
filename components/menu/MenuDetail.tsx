@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CartOption } from "@/app/(shop)/cart/types";
 import { CartDraftItem } from "@/app/(shop)/cart/cartOptions";
 
 interface MenuDetailProps {
