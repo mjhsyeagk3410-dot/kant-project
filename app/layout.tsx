@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
                 <nav className="flex items-center gap-6 text-base font-bold text-neutral-900">
                   <Link
-                    href="/"
+                    href="/menu"
                     className="hover:text-[#7B1E26] transition-colors"
                   >
                     메뉴
