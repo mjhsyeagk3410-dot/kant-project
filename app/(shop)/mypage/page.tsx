@@ -3,16 +3,17 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { getUserProfile } from "@/lib/auth";
 import ProfileForm from "./ProfileForm";
-import PasswordForm from "./PasseodForm";
+import PasswordForm from "./PasswordForm";
 
 export default function MyPage() {
   return (
-    <>
-      <h1>마이페이지</h1>
+    // 장바구니 페이지와 같은 배치 : 콘텐츠 폭 가운데, 위아래 여백
+    <main className="mx-auto w-full max-w-content py-10">
+      <h1 className="text-3xl">마이페이지</h1>
       <Suspense fallback={<p>불러오는 중...</p>}>
         <Profile />
       </Suspense>
-    </>
+    </main>
   );
 }
 
@@ -24,10 +25,9 @@ async function Profile() {
   if (!profile) redirect("/login");
 
   return (
-    <>
+    <div className="mt-8 flex flex-col gap-16">
       <ProfileForm profile={profile} />
-      <h2>비밀번호 변경</h2>
       <PasswordForm />
-    </>
+    </div>
   );
 }
