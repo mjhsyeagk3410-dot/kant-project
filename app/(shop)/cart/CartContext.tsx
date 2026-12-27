@@ -18,6 +18,8 @@ import {
   type StepperOption,
 } from "@/app/(shop)/cart/cartOptions";
 
+export const MAX_QUANTITY = 999;
+
 type StoredItem = CartDraftItem & { cartId: number };
 
 function countsToOptions(
@@ -101,6 +103,7 @@ type CartContextType = {
   reloadCart: () => void;
   increase: (id: number) => void;
   decrease: (id: number) => void;
+  setQuantity: (id: number, quantity: number) => void;
   removeItem: (id: number) => void;
   clearCart: () => void;
 };
@@ -158,8 +161,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const increase = (id: number) => {
     setItems((prev) =>
       prev.map((item) =>
-        item.cartId === id ? { ...item, quantity: item.quantity + 1 } : item,
+        // 최대 수량보다 작을 때만 +1
+        item.cartId === id && item.quantity < MAX_QUANTITY
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
       ),
+    );
+  };
+
+  const setQuantity = (id: number, quantity: number) => {
+    setItems((prev) =>
+      prev.map((item) => (item.cartId === id ? { ...item, quantity } : item)),
     );
   };
 
@@ -179,6 +191,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         reloadCart,
         increase,
         decrease,
+        setQuantity,
         removeItem,
         clearCart,
       }}
