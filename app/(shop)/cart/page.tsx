@@ -4,8 +4,9 @@
 import { useRouter } from "next/navigation";
 // 타입과 데이터 가져오기
 import type { CartItem } from "@/app/(shop)/cart/types";
-import { useCart, getItemPrice, getTotal } from "./CartContext";
+import { useCart, getItemPrice, getTotal, MAX_QUANTITY } from "./CartContext";
 import { useEffect } from "react";
+import QuantityInput from "./QuantityInput";
 
 // 장바구니 페이지 컴포넌트
 export default function CartPage() {
@@ -19,6 +20,7 @@ export default function CartPage() {
     reloadCart,
     increase,
     decrease,
+    setQuantity,
     removeItem,
     clearCart,
   } = useCart();
@@ -120,8 +122,19 @@ export default function CartPage() {
                 >
                   -
                 </button>
-                <span>{item.quantity}</span>
-                <button onClick={() => increase(item.id)}>+</button>
+
+                <QuantityInput
+                  key={item.quantity}
+                  value={item.quantity}
+                  onChange={(n) => setQuantity(item.id, n)}
+                />
+                <button
+                  onClick={() => increase(item.id)}
+                  disabled={item.quantity >= MAX_QUANTITY}
+                  className="disabled:text-gray-300"
+                >
+                  +
+                </button>
               </div>
 
               {/* 소계 */}
