@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { getSession, deleteSession } from "@/lib/session";
 import { updateUserProfile, changePassword, deleteUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { joinPhone } from "@/lib/phone";
 
 export async function updateProfile(
   prevState: { error?: string; message?: string } | undefined,
@@ -16,12 +17,15 @@ export async function updateProfile(
   const address = (formData.get("address") as string)?.trim();
   if (!name || !address) return { error: "이름과 주소는 필수입니다." };
 
+  const phone = joinPhone(formData);
+  if (phone === false) return { error: "연락처를 정확히 입력하세요." };
+
   const gender = formData.get("gender");
 
   await updateUserProfile(session.userId, {
     name,
     address,
-    phone: (formData.get("phone") as string)?.trim() || null,
+    phone,
     birthDate: (formData.get("birthDate") as string) || null,
     gender: gender === "male" || gender === "female" ? gender : null,
   });

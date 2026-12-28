@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createUser } from "@/lib/auth";
 import { isUserIdTaken } from "@/lib/auth";
+import { joinPhone } from "@/lib/phone";
 
 export async function signup(
   prevState: { error?: string } | undefined,
@@ -11,6 +12,8 @@ export async function signup(
   const userId = formData.get("id") as string;
   const password = formData.get("password") as string;
   const passwordConfirm = formData.get("passwordConfirm") as string;
+  const phone = joinPhone(formData);
+  if (!phone) return { error: "연락처를 정확히 입력하세요." };
 
   if (!userId || !password) return { error: "필수 정보를(*)를 입력하세요." };
   if (password != passwordConfirm)
@@ -22,8 +25,11 @@ export async function signup(
     password,
     name: formData.get("name") as string,
     address: formData.get("address") as string,
+    phone,
+    birthDate: (formData.get("birth_date") as string) || null,
     gender: (formData.get("gender") as "male" | "female") || null,
   });
+
   if (!result.ok) return { error: result.error };
 
   redirect("/login");
