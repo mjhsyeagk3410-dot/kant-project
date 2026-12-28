@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Menu, Menucategory } from "@/types/menu";
 import Link from "next/link";
 
@@ -50,6 +51,17 @@ const LOCAL_PATTY_BADGE_SRC: Record<string, string> = {
 const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
 
+const LOCAL_CUSTOM_MENUS: Menu[] = [
+  {
+    id: 9999,
+    name: "나만의 커스텀 버거",
+    price: 7500,
+    category: "소고기",
+    menu_type: "burger",
+    image_url: null, // 실제 이미지 경로가 있으면 "/images/custom-burger.png"처럼 입력
+  },
+];
+
 type SortOption = "recommended" | "latest" | "priceAsc" | "priceDesc";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -63,6 +75,10 @@ export default function MenuCatalog({
   initialMenus,
   pattyBadges = [],
 }: MenuCatalogProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [selectedMajor, setSelectedMajor] = useState<MajorCategory>("전체");
   const [selectedCategory, setSelectedCategory] =
     useState<Menucategory>("전체");
@@ -72,6 +88,18 @@ export default function MenuCatalog({
   const ITEMS_PER_PAGE = 8;
 
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    if (searchParams.get("reset") !== "1") return;
+
+    setSelectedMajor("전체");
+    setSelectedCategory("전체");
+    setSearchQuery("");
+    setSortBy("recommended");
+    setCurrentPage(1);
+
+    router.replace(pathname, { scroll: false });
+  }, [searchParams, pathname, router]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -116,13 +144,12 @@ export default function MenuCatalog({
     };
   };
 
-  const burgerMenus = useMemo(
-    () =>
-      initialMenus.filter(
-        (menu) => (menu.menu_type ?? "").trim().toLowerCase() === "burger",
-      ),
-    [initialMenus],
-  );
+  const burgerMenus = useMemo(() => {
+    const dbBurgers = initialMenus.filter(
+      (menu) => (menu.menu_type ?? "").trim().toLowerCase() === "burger",
+    );
+    return [...LOCAL_CUSTOM_MENUS, ...dbBurgers];
+  }, [initialMenus]);
 
   const newMenuIds = useMemo(() => {
     const sortedIds = [...burgerMenus]
@@ -135,7 +162,7 @@ export default function MenuCatalog({
   const filteredMenus = useMemo(() => {
     return burgerMenus.filter((menu) => {
       if (selectedMajor === "커스텀") {
-        return false;
+        return menu.id === 9999;
       }
 
       if (selectedMajor === "추천메뉴" && !RECOMMENDED_MENU_IDS.has(menu.id)) {
@@ -338,16 +365,15 @@ export default function MenuCatalog({
           <section className="mt-6 grid grid-cols-4 items-start gap-4">
             {paginatedMenus.map((menu) => {
               const cardBadge = getCardBadge(menu);
+              const href =
+                menu.id === 9999 ? "/menu/custom" : `/menu/${menu.id}`;
 
               return (
                 <article
                   key={menu.id}
                   className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
                 >
-                  <Link
-                    href={`/menu/${menu.id}`}
-                    className="flex flex-1 flex-col"
-                  >
+                  <Link href={href} className="flex flex-1 flex-col">
                     {cardBadge?.imageUrl && (
                       <div className="mb-2 flex items-center justify-end">
                         <img
