@@ -21,8 +21,8 @@ export async function updateProfile(
   await updateUserProfile(session.userId, {
     name,
     address,
-    phone: (formData.get("phone") as string) || null,
-    birthDate: formData.get("birthDate") as string,
+    phone: (formData.get("phone") as string)?.trim() || null,
+    birthDate: (formData.get("birthDate") as string) || null,
     gender: gender === "male" || gender === "female" ? gender : null,
   });
 

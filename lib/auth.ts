@@ -83,7 +83,7 @@ export async function updateUserProfile(
     name: string;
     address: string;
     phone: string | null;
-    birthDate: string;
+    birthDate: string | null;
     gender: "male" | "female" | null;
   },
 ) {
