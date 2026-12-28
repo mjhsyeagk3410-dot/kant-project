@@ -122,7 +122,7 @@ export default function MenuDetail({
   const totalAmount = unitPrice * quantity;
 
   const basePattyKey = useMemo(
-    () => (Number(menu.id) === 9999 ? null : resolvePattyKey(menu.category)),
+    () => (Number(menu.id) === 54 ? null : resolvePattyKey(menu.category)),
     [menu.id, menu.category],
   );
 

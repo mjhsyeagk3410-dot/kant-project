@@ -43,6 +43,7 @@ export default async function MenuSection() {
       category,
       image_url
     FROM public.menus
+    WHERE status = 'on_sale'
     ORDER BY id ASC
   `);
 

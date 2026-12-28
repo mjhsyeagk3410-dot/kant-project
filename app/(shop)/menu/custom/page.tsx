@@ -1,19 +1,11 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { pool } from "@/lib/db";
 import MenuDetail, {
   type MenuOptionItem,
   type OptionGroupKey,
 } from "@/components/menu/MenuDetail";
 import { getSession } from "@/lib/session";
-
-const CUSTOM_MENU = {
-  id: 9999,
-  name: "나만의 커스텀 버거",
-  description: "임시 커스텀 메뉴 테스트",
-  basePrice: 1000,
-  category: "소고기",
-  imageUrl: undefined,
-};
 
 const OPTION_TYPES: readonly OptionGroupKey[] = [
   "bread",
@@ -23,7 +15,38 @@ const OPTION_TYPES: readonly OptionGroupKey[] = [
   "side",
 ];
 
+type CustomMenuRow = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  category: string | null;
+  image_url: string | null;
+};
+
 async function CustomMenuDetailLoader() {
+  const menuResult = await pool.query<CustomMenuRow>(
+    `SELECT id, name, description, price, category, image_url
+     FROM public.menus
+     WHERE id = $1
+       AND status = 'on_sale'`,
+    [54],
+  );
+
+  const customRow = menuResult.rows[0];
+  if (!customRow) {
+    notFound();
+  }
+
+  const customMenu = {
+    id: customRow.id,
+    name: customRow.name,
+    description: customRow.description ?? "직접 조합해 주문하는 커스텀 버거",
+    basePrice: customRow.price,
+    category: customRow.category ?? "소고기",
+    imageUrl: customRow.image_url ?? undefined,
+  };
+
   const { rows: optionRows } = await pool.query<MenuOptionItem>(
     `SELECT id, name, price, category, menu_type
      FROM public.menus
@@ -51,7 +74,7 @@ async function CustomMenuDetailLoader() {
 
   return (
     <MenuDetail
-      menu={CUSTOM_MENU}
+      menu={customMenu}
       isLoggedIn={isLoggedIn}
       optionGroups={optionGroups}
     />

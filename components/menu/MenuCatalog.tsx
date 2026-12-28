@@ -50,17 +50,7 @@ const LOCAL_PATTY_BADGE_SRC: Record<string, string> = {
 // DB 컬럼 추가 전 임시 판별 기준
 const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
-
-const LOCAL_CUSTOM_MENUS: Menu[] = [
-  {
-    id: 9999,
-    name: "나만의 커스텀 버거",
-    price: 1000,
-    category: "소고기",
-    menu_type: "burger",
-    image_url: null, // 실제 이미지 경로가 있으면 "/images/custom-burger.png"처럼 입력
-  },
-];
+const CUSTOM_MENU_ID = 54;
 
 type SortOption = "recommended" | "latest" | "priceAsc" | "priceDesc";
 
@@ -114,7 +104,8 @@ export default function MenuCatalog({
   }, [pattyBadges]);
 
   const getCardBadge = (menu: Menu) => {
-    if (menu.id === 9999) return null;
+    if (menu.id === CUSTOM_MENU_ID) return null;
+
     const category = (menu.category ?? "").trim();
 
     let name: string | null = null;
@@ -146,10 +137,9 @@ export default function MenuCatalog({
   };
 
   const burgerMenus = useMemo(() => {
-    const dbBurgers = initialMenus.filter(
+    return initialMenus.filter(
       (menu) => (menu.menu_type ?? "").trim().toLowerCase() === "burger",
     );
-    return [...LOCAL_CUSTOM_MENUS, ...dbBurgers];
   }, [initialMenus]);
 
   const newMenuIds = useMemo(() => {
@@ -163,7 +153,7 @@ export default function MenuCatalog({
   const filteredMenus = useMemo(() => {
     return burgerMenus.filter((menu) => {
       if (selectedMajor === "커스텀") {
-        return menu.id === 9999;
+        return menu.id === CUSTOM_MENU_ID;
       }
 
       if (selectedMajor === "추천메뉴" && !RECOMMENDED_MENU_IDS.has(menu.id)) {
@@ -239,7 +229,7 @@ export default function MenuCatalog({
 
   return (
     <div className="mx-auto w-full max-w-7xl bg-white pb-24">
-      {/* 1단 탭: 대분류 (전체 / 추천메뉴 / 신상품) */}
+      {/* 1단 탭: 대분류 (전체 / 커스텀 / 추천메뉴 / 신상품) */}
       <div className="border-b border-[#8D262F]/40">
         <div className="flex items-end justify-between gap-3">
           <div className="flex items-center gap-4">
@@ -367,7 +357,9 @@ export default function MenuCatalog({
             {paginatedMenus.map((menu) => {
               const cardBadge = getCardBadge(menu);
               const href =
-                menu.id === 9999 ? "/menu/custom" : `/menu/${menu.id}`;
+                menu.id === CUSTOM_MENU_ID
+                  ? "/menu/custom"
+                  : `/menu/${menu.id}`;
 
               return (
                 <article
