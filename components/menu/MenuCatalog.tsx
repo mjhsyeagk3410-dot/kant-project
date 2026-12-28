@@ -50,6 +50,15 @@ const LOCAL_PATTY_BADGE_SRC: Record<string, string> = {
 const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
 
+type SortOption = "recommended" | "latest" | "priceAsc" | "priceDesc";
+
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "recommended", label: "추천순" },
+  { value: "latest", label: "최신순" },
+  { value: "priceAsc", label: "가격 낮은순" },
+  { value: "priceDesc", label: "가격 높은순" },
+];
+
 export default function MenuCatalog({
   initialMenus,
   pattyBadges = [],
@@ -58,6 +67,7 @@ export default function MenuCatalog({
   const [selectedCategory, setSelectedCategory] =
     useState<Menucategory>("전체");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("recommended");
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -149,10 +159,38 @@ export default function MenuCatalog({
     normalizedQuery,
   ]);
 
+  const sortedMenus = useMemo(() => {
+    const list = [...filteredMenus];
+
+    switch (sortBy) {
+      case "recommended":
+        // 추천메뉴(RECOMMENDED_MENU_IDS)에 있는 메뉴 우선, 나머지는 id 오름차순
+        return list.sort(
+          (a, b) =>
+            Number(RECOMMENDED_MENU_IDS.has(b.id)) -
+              Number(RECOMMENDED_MENU_IDS.has(a.id)) || a.id - b.id,
+        );
+      case "latest":
+        // 신상품(newMenuIds)에 있는 메뉴 우선, 그다음 id 내림차순
+        return list.sort(
+          (a, b) =>
+            Number(newMenuIds.has(b.id)) - Number(newMenuIds.has(a.id)) ||
+            b.id - a.id,
+        );
+      case "priceAsc":
+        return list.sort((a, b) => a.price - b.price || a.id - b.id);
+      case "priceDesc":
+        return list.sort((a, b) => b.price - a.price || a.id - b.id);
+      default:
+        return list;
+    }
+  }, [filteredMenus, sortBy, newMenuIds]);
+
   const handleResetFilters = () => {
     setSelectedMajor("전체");
     setSelectedCategory("전체");
     setSearchQuery("");
+    setSortBy("recommended");
   };
 
   return (
