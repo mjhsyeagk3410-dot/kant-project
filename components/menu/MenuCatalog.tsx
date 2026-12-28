@@ -82,11 +82,13 @@ export default function MenuCatalog({
   useEffect(() => {
     if (searchParams.get("reset") !== "1") return;
 
-    setSelectedMajor("전체");
-    setSelectedCategory("전체");
-    setSearchQuery("");
-    setSortBy("recommended");
-    setCurrentPage(1);
+    queueMicrotask(() => {
+      setSelectedMajor("전체");
+      setSelectedCategory("전체");
+      setSearchQuery("");
+      setSortBy("recommended");
+      setCurrentPage(1);
+    });
 
     router.replace(pathname, { scroll: false });
   }, [searchParams, pathname, router]);

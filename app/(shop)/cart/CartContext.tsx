@@ -137,7 +137,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // 처음 한 번 읽기
   useEffect(() => {
-    reloadCart();
+    queueMicrotask(() => {
+      reloadCart();
+    });
     // eslint
   }, []);
 

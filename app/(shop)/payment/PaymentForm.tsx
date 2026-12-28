@@ -93,7 +93,7 @@ export default function PaymentForm({ member }: { member: Member | null }) {
     return (
       <main className="mx-auto w-full max-w-content py-10">
         <h1>결제하기</h1>
-        <p>"결제할 상품이 없습니다.</p>
+        <p>&quot;결제할 상품이 없습니다.&quot;</p>
         <div>
           <button onClick={goToCart}>장바구니로 돌아가기</button>
         </div>
