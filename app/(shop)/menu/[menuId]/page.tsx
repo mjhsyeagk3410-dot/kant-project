@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { pool } from "@/lib/db";
 import type { Menu } from "@/types/menu";
-import MenuDetail from "@/components/menu/MenuDetail";
+import MenuDetail, {
+  type MenuOptionItem,
+  type OptionGroupKey,
+} from "@/components/menu/MenuDetail";
 import { getSession } from "@/lib/session";
 
 type PageProps = {
@@ -10,6 +13,14 @@ type PageProps = {
 };
 
 export const dynamic = "force-dynamic";
+
+const OPTION_TYPES: readonly OptionGroupKey[] = [
+  "bread",
+  "patty",
+  "topping",
+  "drink",
+  "side",
+];
 
 async function MenuDetailLoader({
   params,
@@ -36,18 +47,7 @@ async function MenuDetailLoader({
     notFound();
   }
 
-  type OptionRow = {
-    id: number;
-    name: string;
-    price: number;
-    category: string | null;
-    menu_type: string;
-  };
-
-  const OPTION_TYPES = ["bread", "patty", "topping", "drink", "side"] as const;
-  type OptionType = (typeof OPTION_TYPES)[number];
-
-  const { rows: optionRows } = await pool.query<OptionRow>(
+  const { rows: optionRows } = await pool.query<MenuOptionItem>(
     `SELECT id, name, price, category, menu_type
      FROM public.menus
      WHERE menu_type = ANY($1::text[])
@@ -56,7 +56,7 @@ async function MenuDetailLoader({
     [[...OPTION_TYPES]],
   );
 
-  const optionGroups: Record<OptionType, OptionRow[]> = {
+  const optionGroups: Record<OptionGroupKey, MenuOptionItem[]> = {
     bread: [],
     patty: [],
     topping: [],
@@ -66,7 +66,7 @@ async function MenuDetailLoader({
 
   for (const row of optionRows) {
     if (row.menu_type in optionGroups) {
-      optionGroups[row.menu_type as OptionType].push(row);
+      optionGroups[row.menu_type as OptionGroupKey].push(row);
     }
   }
 
