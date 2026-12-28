@@ -1,6 +1,12 @@
 "use client";
 
 import "./globals.css";
+import { Noto_Sans_KR } from "next/font/google";
+
+const notoSansKr = Noto_Sans_KR({
+  subsets: ["latin"],
+  variable: "--font-noto-sans-kr",
+});
 
 export default function GlobalError({
   error,
@@ -12,7 +18,7 @@ export default function GlobalError({
   console.error(error);
 
   return (
-    <html lang="ko">
+    <html lang="ko" className={notoSansKr.variable}>
       <body className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white text-center text-neutral-900">
         <title>오류 | BURGER LAB</title>
         <h1 className="text-3xll font-bold">서비스에 문제가 발생했어요</h1>
