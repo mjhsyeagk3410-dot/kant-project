@@ -231,6 +231,7 @@ export default function MenuDetail({
       menuId: Number(menu.id),
       name: menu.name,
       price: menu.basePrice,
+      imageUrl: menu.imageUrl,
       bread: selectedBread,
       pattyCounts: patties,
       drinkCounts: drinks,
