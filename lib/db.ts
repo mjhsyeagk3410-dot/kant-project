@@ -17,9 +17,28 @@ import { readFileSync } from "node:fs";
 //          (사용자 이름, 비밀번호, 접속할 서버 주소, 포트, DB 이름이 한 줄에 들어 있음)
 const connectionString = process.env.DATABASE_URL;
 
-// .env.local 의 DATABASE_CA_PATH 값을 읽어옴 → "./certs/supabase-ca.crt"
-// CA(Certificate Authority, 인증 기관) 인증서 파일이 있는 위치
-const caPath = process.env.DATABASE_CA_PATH;
+// CA(Certificate Authority, 인증 기관) 인증서 내용을 가져오는 함수
+// - 배포(Vercel) : 인증서 파일이 GitHub 에 없으므로(.gitignore)
+//                  환경 변수 DATABASE_CA 에 인증서 내용(글자)을 직접 넣어 둠
+// - 내 컴퓨터   : 기존처럼 .env.local 의 DATABASE_CA_PATH("./certs/supabase-ca.crt") 파일을 읽음
+function loadCa() {
+  const ca = process.env.DATABASE_CA;
+  if (ca) {
+    // 환경 변수에 한 줄로 넣으면서 줄바꿈이 "\n" 글자로 바뀐 경우 실제 줄바꿈으로 되돌림
+    return ca.replace(/\\n/g, "\n");
+  }
+
+  const caPath = process.env.DATABASE_CA_PATH;
+  if (caPath) {
+    // "utf-8" = 파일을 글자(문자열)로 읽기
+    return readFileSync(caPath, "utf-8");
+  }
+
+  // 둘 다 없으면 무엇이 빠졌는지 바로 알 수 있게 오류를 냄
+  throw new Error(
+    "DB 인증서가 없습니다. 환경 변수 DATABASE_CA(인증서 내용) 또는 DATABASE_CA_PATH(파일 경로)를 설정하세요.",
+  );
+}
 
 // Pool 객체를 만들고 pool 이라는 이름으로 내보냄 (export)
 // 다른 파일에서 import { pool } from "@/lib/db" 로 가져다 씀
@@ -33,11 +52,8 @@ export const pool = new Pool({
   ssl: {
     // 서버 인증서를 확인할 수 없으면 접속을 거부 (가짜 서버 차단)
     rejectUnauthorized: true,
-    // 진짜 Supabase 서버인지 확인할 때 쓰는 인증서 내용
-    // caPath! = "caPath 는 undefined 가 아니다"라고 TypeScript 에 보증하는 표시
-    //           (process.env 값은 string | undefined 타입이라 ! 없이 넣으면 빨간 줄)
-    // "utf-8" = 파일을 글자(문자열)로 읽기
-    ca: readFileSync(caPath!, "utf-8"),
+    // 진짜 Supabase 서버인지 확인할 때 쓰는 인증서 내용 (위 loadCa 함수 참고)
+    ca: loadCa(),
   },
 
   // 동시에 열어 둘 DB 연결의 최대 개수 (사용자 수 제한이 아님)
