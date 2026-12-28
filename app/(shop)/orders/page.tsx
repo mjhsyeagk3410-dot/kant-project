@@ -38,7 +38,7 @@ async function OrderTable() {
 
       <ul>
         {orders.map((o) => (
-          <li>
+          <li key={o.orderNo}>
             <Link
               href={`/orders/${o.orderNo}`}
               className={`${cols} text-center text-sm hover:bg-gray-50`}

@@ -2,12 +2,23 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { pool } from "@/lib/db";
 import type { Menu } from "@/types/menu";
-import MenuDetail from "@/components/menu/MenuDetail";
+import MenuDetail, {
+  type MenuOptionItem,
+  type OptionGroupKey,
+} from "@/components/menu/MenuDetail";
 import { getSession } from "@/lib/session";
 
 type PageProps = {
   params: Promise<{ menuId: string }>;
 };
+
+const OPTION_TYPES: readonly OptionGroupKey[] = [
+  "bread",
+  "patty",
+  "topping",
+  "drink",
+  "side",
+];
 
 async function MenuDetailLoader({
   params,
@@ -25,6 +36,7 @@ async function MenuDetailLoader({
     `SELECT id, name, price, category, menu_type, image_url
      FROM public.menus
      WHERE id = $1
+      AND status = 'on_sale'
      LIMIT 1`,
     [menuId],
   );
@@ -32,6 +44,29 @@ async function MenuDetailLoader({
   const menu = rows[0];
   if (!menu) {
     notFound();
+  }
+
+  const { rows: optionRows } = await pool.query<MenuOptionItem>(
+    `SELECT id, name, price, category, menu_type
+     FROM public.menus
+     WHERE menu_type = ANY($1::text[])
+       AND status = 'on_sale'
+     ORDER BY id ASC`,
+    [[...OPTION_TYPES]],
+  );
+
+  const optionGroups: Record<OptionGroupKey, MenuOptionItem[]> = {
+    bread: [],
+    patty: [],
+    topping: [],
+    drink: [],
+    side: [],
+  };
+
+  for (const row of optionRows) {
+    if (row.menu_type in optionGroups) {
+      optionGroups[row.menu_type as OptionGroupKey].push(row);
+    }
   }
 
   // TODO: 팀 인증(세션/쿠키/Supabase Auth) 확정 시 실제 검증 로직으로 교체
@@ -46,7 +81,13 @@ async function MenuDetailLoader({
     imageUrl: menu.image_url ?? undefined,
   };
 
-  return <MenuDetail menu={normalizedMenu} isLoggedIn={isLoggedIn} />;
+  return (
+    <MenuDetail
+      menu={normalizedMenu}
+      isLoggedIn={isLoggedIn}
+      optionGroups={optionGroups}
+    />
+  );
 }
 
 export default function MenuDetailPage({ params }: PageProps) {

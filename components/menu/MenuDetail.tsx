@@ -4,6 +4,16 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CartDraftItem } from "@/app/(shop)/cart/cartOptions";
 
+export interface MenuOptionItem {
+  id: number;
+  name: string;
+  price: number;
+  category: string | null;
+  menu_type: string;
+}
+
+export type OptionGroupKey = "bread" | "patty" | "topping" | "drink" | "side";
+
 interface MenuDetailProps {
   menu: {
     id: string | number;
@@ -13,278 +23,187 @@ interface MenuDetailProps {
     category: string;
     imageUrl?: string;
   };
+  optionGroups: Record<OptionGroupKey, MenuOptionItem[]>;
   isLoggedIn?: boolean;
   onResetOptions?: () => void;
 }
 
 type PattyKey = "chicken" | "beef" | "soy" | "shrimp";
 
-// /cart 페이지와 공유하는 localStorage 키.
-// 저장 객체의 필드명(menuId, unitPrice, totalAmount 등) 변경 시 /cart 파싱 로직도 함께 수정해야 함.
 const CART_STORAGE_KEY = "kant_burger_cart";
 
-const BREAD_OPTIONS = [
-  { id: "basic", label: "기본", price: 0 },
-  { id: "rice", label: "라이스", price: 500 },
-  { id: "wheat", label: "위트", price: 500 },
-  { id: "grain", label: "그레인", price: 500 },
-  { id: "honey_oat", label: "허니오트", price: 500 },
-] as const;
+const PATTY_BADGE_MAP: Record<PattyKey, { label: string; badgeSrc: string }> = {
+  chicken: { label: "치킨", badgeSrc: "/badges/badge_chicken.png" },
+  beef: { label: "소고기", badgeSrc: "/badges/badge_beef.png" },
+  soy: { label: "콩고기", badgeSrc: "/badges/badge_soy.png" },
+  shrimp: { label: "쉬림프", badgeSrc: "/badges/badge_shrimp.png" },
+};
 
-// 시안 기준 패티 뱃지(이미지 하단) 노출용 상수.
-// 동일 패티를 여러 개 담아도 중복 없이 최대 4종만 표시함.
-const PATTY_OPTIONS: {
-  key: PattyKey;
-  label: string;
-  price: number;
-  badgeSrc: string;
-}[] = [
-  {
-    key: "chicken",
-    label: "치킨",
-    price: 1000,
-    badgeSrc: "/badges/badge_chicken.png",
-  },
-  {
-    key: "beef",
-    label: "소고기",
-    price: 1000,
-    badgeSrc: "/badges/badge_beef.png",
-  },
-  {
-    key: "soy",
-    label: "콩고기",
-    price: 1000,
-    badgeSrc: "/badges/badge_soy.png",
-  },
-  {
-    key: "shrimp",
-    label: "쉬림프",
-    price: 1000,
-    badgeSrc: "/badges/badge_shrimp.png",
-  },
-];
-
-function resolveMenuBasePattyKey(
-  category: string | null | undefined,
-): PattyKey | null {
-  const value = (category ?? "").trim();
-  if (value === "치킨버거" || value === "닭고기" || value === "치킨") {
-    return "chicken";
-  }
-  if (value === "소고기버거" || value === "소고기") {
-    return "beef";
-  }
-  if (value === "콩고기버거" || value === "콩고기") {
-    return "soy";
-  }
-  if (
-    value === "씨푸드버거" ||
-    value === "쉬림프" ||
-    value === "새우" ||
-    value === "씨푸드"
-  ) {
+function resolvePattyKey(value: string | null | undefined): PattyKey | null {
+  const v = (value ?? "").trim();
+  if (v === "치킨버거" || v === "닭고기" || v === "치킨") return "chicken";
+  if (v === "소고기버거" || v === "소고기") return "beef";
+  if (v === "콩고기버거" || v === "콩고기") return "soy";
+  if (v === "씨푸드버거" || v === "쉬림프" || v === "새우" || v === "씨푸드") {
     return "shrimp";
   }
   return null;
 }
 
-const TOPPING_OPTIONS = [
-  { id: "cheese", label: "치즈", price: 500 },
-  { id: "onion", label: "양파", price: 500 },
-  { id: "lettuce", label: "양상추", price: 500 },
-  { id: "tomato", label: "토마토", price: 500 },
-] as const;
-
-const DRINK_OPTIONS = [
-  { id: "cola", label: "콜라", price: 2100 },
-  { id: "cider", label: "사이다", price: 2100 },
-  { id: "zero_cola", label: "제로 콜라", price: 2100 },
-  { id: "zero_cider", label: "제로 사이다", price: 2100 },
-] as const;
-
-const SIDE_OPTIONS = [
-  { id: "fries", label: "감자튀김", price: 1000 },
-  { id: "seasoned_fries", label: "양념감자", price: 1000 },
-  { id: "cheese_stick", label: "치즈스틱", price: 1000 },
-] as const;
-
-function createZeroMap<T extends string>(
-  items: readonly { id: T }[],
-): Record<T, number> {
-  return items.reduce(
-    (acc, item) => {
-      acc[item.id] = 0;
-      return acc;
-    },
-    {} as Record<T, number>,
-  );
+function createZeroMap(
+  items: readonly { id: number }[],
+): Record<number, number> {
+  return items.reduce<Record<number, number>>((acc, item) => {
+    acc[item.id] = 0;
+    return acc;
+  }, {});
 }
 
 export default function MenuDetail({
   menu,
+  optionGroups,
   isLoggedIn = true,
   onResetOptions,
 }: MenuDetailProps) {
   const router = useRouter();
 
-  const [breadId, setBreadId] = useState<string>("basic");
-  const [patties, setPatties] = useState<Record<PattyKey, number>>({
-    chicken: 0,
-    beef: 0,
-    soy: 0,
-    shrimp: 0,
-  });
-  const [drinks, setDrinks] = useState<Record<string, number>>(() =>
-    createZeroMap(DRINK_OPTIONS),
+  const breadOptions = optionGroups.bread ?? [];
+  const pattyOptions = optionGroups.patty ?? [];
+  const toppingOptions = optionGroups.topping ?? [];
+  const drinkOptions = optionGroups.drink ?? [];
+  const sideOptions = optionGroups.side ?? [];
+
+  const [breadId, setBreadId] = useState<number>(
+    () => breadOptions[0]?.id ?? 0,
   );
-  const [sides, setSides] = useState<Record<string, number>>(() =>
-    createZeroMap(SIDE_OPTIONS),
+  const [patties, setPatties] = useState<Record<number, number>>(() =>
+    createZeroMap(pattyOptions),
+  );
+  const [toppings, setToppings] = useState<Record<number, number>>(() =>
+    createZeroMap(toppingOptions),
+  );
+  const [drinks, setDrinks] = useState<Record<number, number>>(() =>
+    createZeroMap(drinkOptions),
+  );
+  const [sides, setSides] = useState<Record<number, number>>(() =>
+    createZeroMap(sideOptions),
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [isCartModalOpen, setIsCartModalOpen] = useState<boolean>(false);
   const [guestNoticeOpen, setGuestNoticeOpen] = useState<boolean>(false);
 
   const selectedBread =
-    BREAD_OPTIONS.find((item) => item.id === breadId) ?? BREAD_OPTIONS[0];
+    breadOptions.find((item) => item.id === breadId) ?? breadOptions[0];
+
+  const sumGroup = (items: MenuOptionItem[], counts: Record<number, number>) =>
+    items.reduce((sum, item) => sum + (counts[item.id] ?? 0) * item.price, 0);
 
   const pattyTotal = useMemo(
-    () =>
-      PATTY_OPTIONS.reduce(
-        (sum, item) => sum + (patties[item.key] ?? 0) * item.price,
-        0,
-      ),
-    [patties],
+    () => sumGroup(pattyOptions, patties),
+    [pattyOptions, patties],
   );
-
-  const drinkTotal = useMemo(
-    () =>
-      DRINK_OPTIONS.reduce(
-        (sum, item) => sum + (drinks[item.id] ?? 0) * item.price,
-        0,
-      ),
-    [drinks],
-  );
-
-  const sideTotal = useMemo(
-    () =>
-      SIDE_OPTIONS.reduce(
-        (sum, item) => sum + (sides[item.id] ?? 0) * item.price,
-        0,
-      ),
-    [sides],
-  );
-
-  const [toppings, setToppings] = useState<Record<string, number>>(() =>
-    createZeroMap(TOPPING_OPTIONS),
-  );
-
   const toppingTotal = useMemo(
-    () =>
-      TOPPING_OPTIONS.reduce(
-        (sum, item) => sum + (toppings[item.id] ?? 0) * item.price,
-        0,
-      ),
-    [toppings],
+    () => sumGroup(toppingOptions, toppings),
+    [toppingOptions, toppings],
+  );
+  const drinkTotal = useMemo(
+    () => sumGroup(drinkOptions, drinks),
+    [drinkOptions, drinks],
+  );
+  const sideTotal = useMemo(
+    () => sumGroup(sideOptions, sides),
+    [sideOptions, sides],
   );
 
+  const breadPrice = selectedBread?.price ?? 0;
   const optionTotal =
-    selectedBread.price + pattyTotal + toppingTotal + drinkTotal + sideTotal;
-
-  const selectedToppingLines = TOPPING_OPTIONS.filter(
-    (item) => (toppings[item.id] ?? 0) > 0,
-  );
-
+    breadPrice + pattyTotal + toppingTotal + drinkTotal + sideTotal;
   const unitPrice = menu.basePrice + optionTotal;
   const totalAmount = unitPrice * quantity;
 
-  // 같은 패티를 2개 이상 추가해도 뱃지는 종류별 1개씩, 최대 4종만 노출
   const basePattyKey = useMemo(
-    () => resolveMenuBasePattyKey(menu.category),
-    [menu.category],
+    () => (Number(menu.id) === 54 ? null : resolvePattyKey(menu.category)),
+    [menu.id, menu.category],
   );
 
-  // 기본 메뉴 패티 배지를 맨 앞에 두고, 패티 추가 시 중복 없이 최대 4종 노출
   const activePattyBadges = useMemo(() => {
-    const result: (typeof PATTY_OPTIONS)[number][] = [];
+    const keys: PattyKey[] = [];
+    if (basePattyKey) keys.push(basePattyKey);
 
-    if (basePattyKey) {
-      const baseOption = PATTY_OPTIONS.find(
-        (item) => item.key === basePattyKey,
-      );
-      if (baseOption) result.push(baseOption);
-    }
-
-    for (const option of PATTY_OPTIONS) {
-      if (
-        (patties[option.key] ?? 0) > 0 &&
-        !result.some((r) => r.key === option.key)
-      ) {
-        result.push(option);
+    for (const item of pattyOptions) {
+      if ((patties[item.id] ?? 0) > 0) {
+        const key =
+          resolvePattyKey(item.category) ?? resolvePattyKey(item.name);
+        if (key && !keys.includes(key)) keys.push(key);
       }
     }
 
-    return result.slice(0, 4);
-  }, [basePattyKey, patties]);
+    return keys.slice(0, 4).map((key) => ({ key, ...PATTY_BADGE_MAP[key] }));
+  }, [basePattyKey, pattyOptions, patties]);
 
-  const selectedPattyLines = PATTY_OPTIONS.filter(
-    (item) => (patties[item.key] ?? 0) > 0,
+  const selectedPattyLines = pattyOptions.filter(
+    (item) => (patties[item.id] ?? 0) > 0,
   );
-  const selectedDrinkLines = DRINK_OPTIONS.filter(
+  const selectedToppingLines = toppingOptions.filter(
+    (item) => (toppings[item.id] ?? 0) > 0,
+  );
+  const selectedDrinkLines = drinkOptions.filter(
     (item) => (drinks[item.id] ?? 0) > 0,
   );
-  const selectedSideLines = SIDE_OPTIONS.filter(
+  const selectedSideLines = sideOptions.filter(
     (item) => (sides[item.id] ?? 0) > 0,
   );
 
   const adjustCount = (
-    setter: React.Dispatch<React.SetStateAction<Record<string, number>>>,
-    key: string,
+    setter: React.Dispatch<React.SetStateAction<Record<number, number>>>,
+    id: number,
     delta: number,
   ) => {
     setter((prev) => ({
       ...prev,
-      [key]: Math.max(0, (prev[key] ?? 0) + delta),
+      [id]: Math.max(0, (prev[id] ?? 0) + delta),
     }));
   };
 
-  const adjustPattyCount = (key: PattyKey, delta: number) => {
-    setPatties((prev) => ({
-      ...prev,
-      [key]: Math.max(0, (prev[key] ?? 0) + delta),
-    }));
-  };
-
-  // 현재 상세페이지의 선택 폼(옵션·수량·주문 내역)만 초기화함.
-  // 이미 localStorage(kant_burger_cart)에 저장된 장바구니 내역은 건드리지 않음.
   const resetSelectionState = () => {
-    setBreadId("basic");
-    setPatties({ chicken: 0, beef: 0, soy: 0, shrimp: 0 });
-    setToppings(createZeroMap(TOPPING_OPTIONS));
-    setDrinks(createZeroMap(DRINK_OPTIONS));
-    setSides(createZeroMap(SIDE_OPTIONS));
+    setBreadId(breadOptions[0]?.id ?? 0);
+    setPatties(createZeroMap(pattyOptions));
+    setToppings(createZeroMap(toppingOptions));
+    setDrinks(createZeroMap(drinkOptions));
+    setSides(createZeroMap(sideOptions));
     setQuantity(1);
     onResetOptions?.();
   };
 
-  // 장바구니 저장 시점: '장바구니 담기' 버튼 클릭 직후 호출됨.
-  // (기존 '동일 메뉴 추가' 기능은 기획 변경으로 제거됨)
   const persistToCart = () => {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    const currentCart = raw ? JSON.parse(raw) : [];
+    let currentCart: CartDraftItem[] = [];
+    try {
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) currentCart = parsed;
+    } catch {
+      currentCart = [];
+    }
 
-    const nextItem: CartDraftItem = {
+    const nextItem = {
       menuId: Number(menu.id),
       name: menu.name,
       price: menu.basePrice,
       imageUrl: menu.imageUrl,
-      bread: selectedBread,
+      bread: selectedBread
+        ? {
+            id: String(selectedBread.id),
+            label: selectedBread.name,
+            price: selectedBread.price,
+          }
+        : undefined,
       pattyCounts: patties,
+      toppingCounts: toppings,
       drinkCounts: drinks,
       sideCounts: sides,
       quantity,
       totalAmount,
-    };
+    } as CartDraftItem;
 
     window.localStorage.setItem(
       CART_STORAGE_KEY,
@@ -297,7 +216,6 @@ export default function MenuDetail({
       setGuestNoticeOpen(true);
       return;
     }
-
     persistToCart();
     setIsCartModalOpen(true);
   };
@@ -308,8 +226,6 @@ export default function MenuDetail({
     router.push("/menu");
   };
 
-  // '확인' 클릭 시 장바구니로 자동 이동하지 않고 폼만 비움.
-  // 장바구니 이동은 우측 하단 장바구니 아이콘(또는 상단 헤더) 클릭으로 유도함.
   const handleConfirmModal = () => {
     resetSelectionState();
     setIsCartModalOpen(false);
@@ -317,7 +233,7 @@ export default function MenuDetail({
 
   return (
     <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      {/* 좌측: 이미지, 메뉴명, 설명, 선택된 패티 뱃지(최대 4종 중복 제거) */}
+      {/* 좌측 */}
       <div className="flex flex-col items-center lg:col-span-5">
         <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden bg-neutral-200">
           {menu.imageUrl ? (
@@ -354,11 +270,10 @@ export default function MenuDetail({
         )}
       </div>
 
-      {/* 우측: 옵션 -> 수량 -> 주문 내역 -> 총 금액 -> CTA */}
+      {/* 우측 */}
       <div className="flex flex-col gap-5 lg:col-span-7">
-        {/* 1. 옵션 영역 */}
         <div className="space-y-4">
-          {/* 빵 선택 */}
+          {/* 빵 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center gap-2">
               <span className="font-bold text-neutral-900">빵부터 맛있게</span>
@@ -368,8 +283,8 @@ export default function MenuDetail({
               <span className="text-xs text-neutral-400">택 1</span>
             </div>
             <div className="grid grid-cols-2 gap-y-2.5 sm:grid-cols-3">
-              {BREAD_OPTIONS.map((option) => {
-                const isSelected = breadId === option.id;
+              {breadOptions.map((option) => {
+                const isSelected = selectedBread?.id === option.id;
                 return (
                   <label
                     key={option.id}
@@ -382,7 +297,7 @@ export default function MenuDetail({
                       name="bread"
                       value={option.id}
                       checked={isSelected}
-                      onChange={(e) => setBreadId(e.target.value)}
+                      onChange={() => setBreadId(option.id)}
                       className="h-4 w-4 cursor-pointer accent-[#7c1d1d]"
                     />
                     <span
@@ -390,7 +305,7 @@ export default function MenuDetail({
                         isSelected ? "font-semibold text-[#7c1d1d]" : ""
                       }
                     >
-                      {option.label}
+                      {option.name}
                       {option.price > 0
                         ? ` (+${option.price.toLocaleString()}원)`
                         : ""}
@@ -401,7 +316,7 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 패티 추가 */}
+          {/* 패티 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-bold text-neutral-900">
@@ -412,11 +327,11 @@ export default function MenuDetail({
               </span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {PATTY_OPTIONS.map((option) => {
-                const count = patties[option.key] ?? 0;
+              {pattyOptions.map((option) => {
+                const count = patties[option.id] ?? 0;
                 return (
                   <div
-                    key={option.key}
+                    key={option.id}
                     className="flex items-center justify-between"
                   >
                     <span
@@ -426,12 +341,12 @@ export default function MenuDetail({
                           : "text-neutral-800"
                       }`}
                     >
-                      {option.label} (+{option.price.toLocaleString()}원)
+                      {option.name} (+{option.price.toLocaleString()}원)
                     </span>
                     <div className="flex items-center border border-neutral-300">
                       <button
                         type="button"
-                        onClick={() => adjustPattyCount(option.key, -1)}
+                        onClick={() => adjustCount(setPatties, option.id, -1)}
                         className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
@@ -441,7 +356,7 @@ export default function MenuDetail({
                       </span>
                       <button
                         type="button"
-                        onClick={() => adjustPattyCount(option.key, 1)}
+                        onClick={() => adjustCount(setPatties, option.id, 1)}
                         className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
@@ -453,7 +368,7 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 4. 옵션 박스 (패티 추가 div 뒤, 음료 추가 div 앞) */}
+          {/* 야채토핑 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-bold text-neutral-900">야채토핑 추가</span>
@@ -462,7 +377,7 @@ export default function MenuDetail({
               </span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {TOPPING_OPTIONS.map((option) => {
+              {toppingOptions.map((option) => {
                 const count = toppings[option.id] ?? 0;
                 return (
                   <div
@@ -476,13 +391,13 @@ export default function MenuDetail({
                           : "text-neutral-800"
                       }`}
                     >
-                      {option.label} (+{option.price.toLocaleString()}원)
+                      {option.name} (+{option.price.toLocaleString()}원)
                     </span>
                     <div className="flex items-center border border-neutral-300">
                       <button
                         type="button"
                         onClick={() => adjustCount(setToppings, option.id, -1)}
-                        className="cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200 px-2.5 py-1 text-xs transition"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
                       </button>
@@ -503,7 +418,7 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 음료 추가 */}
+          {/* 음료 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-bold text-neutral-900">
@@ -514,7 +429,7 @@ export default function MenuDetail({
               </span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {DRINK_OPTIONS.map((option) => {
+              {drinkOptions.map((option) => {
                 const count = drinks[option.id] ?? 0;
                 return (
                   <div
@@ -528,7 +443,7 @@ export default function MenuDetail({
                           : "text-neutral-800"
                       }`}
                     >
-                      {option.label}
+                      {option.name}
                       {option.price > 0
                         ? ` (+${option.price.toLocaleString()}원)`
                         : ""}
@@ -547,7 +462,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setDrinks, option.id, 1)}
-                        className="px-2.5 py-1 text-xs cursor-pointer select-none transition hover:bg-neutral-100 active:bg-neutral-200"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -558,16 +473,16 @@ export default function MenuDetail({
             </div>
           </div>
 
-          {/* 사이드 추가 */}
+          {/* 사이드 */}
           <div className="rounded-md border border-neutral-200 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-bold text-neutral-900">사이드 추가</span>
               <span className="text-sm font-semibold text-[#7c1d1d]">
-                {sideTotal.toLocaleString()}원
+                +{sideTotal.toLocaleString()}원
               </span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {SIDE_OPTIONS.map((option) => {
+              {sideOptions.map((option) => {
                 const count = sides[option.id] ?? 0;
                 return (
                   <div
@@ -581,13 +496,13 @@ export default function MenuDetail({
                           : "text-neutral-800"
                       }`}
                     >
-                      {option.label} (+{option.price.toLocaleString()}원)
+                      {option.name} (+{option.price.toLocaleString()}원)
                     </span>
                     <div className="flex items-center border border-neutral-300">
                       <button
                         type="button"
                         onClick={() => adjustCount(setSides, option.id, -1)}
-                        className="px-2.5 py-1 text-xs transition cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         -
                       </button>
@@ -597,7 +512,7 @@ export default function MenuDetail({
                       <button
                         type="button"
                         onClick={() => adjustCount(setSides, option.id, 1)}
-                        className="px-2.5 py-1 text-xs transition cursor-pointer select-none hover:bg-neutral-100 active:bg-neutral-200"
+                        className="cursor-pointer select-none px-2.5 py-1 text-xs transition hover:bg-neutral-100 active:bg-neutral-200"
                       >
                         +
                       </button>
@@ -609,7 +524,7 @@ export default function MenuDetail({
           </div>
         </div>
 
-        {/* 2. 수량 컨트롤 (주문 내역 바로 위) */}
+        {/* 수량 */}
         <div className="flex items-center justify-between border-y border-neutral-200 px-4 py-3">
           <span className="font-semibold text-neutral-900">수량</span>
           <div className="flex items-center border border-neutral-300">
@@ -635,7 +550,7 @@ export default function MenuDetail({
           </div>
         </div>
 
-        {/* 3. 주문 내역 */}
+        {/* 주문 내역 */}
         <div className="space-y-2 bg-neutral-100 p-5 text-sm">
           <h3 className="font-bold text-neutral-900">주문 내역</h3>
           <div className="flex items-center justify-between border-b border-neutral-300 pb-2 font-semibold">
@@ -646,10 +561,10 @@ export default function MenuDetail({
             <span>{(menu.basePrice * quantity).toLocaleString()}원</span>
           </div>
 
-          {selectedBread.price > 0 && (
+          {selectedBread && selectedBread.price > 0 && (
             <div className="flex items-center justify-between text-neutral-700">
               <span>
-                빵 선택 ({selectedBread.label}
+                빵 선택 ({selectedBread.name}
                 {quantity > 1 ? ` × ${quantity}` : ""})
               </span>
               <span>
@@ -665,7 +580,7 @@ export default function MenuDetail({
                 {selectedPattyLines
                   .map(
                     (item) =>
-                      `${item.label}(+${item.price.toLocaleString()}원) * ${(patties[item.key] ?? 0) * quantity}`,
+                      `${item.name}(+${item.price.toLocaleString()}원) * ${(patties[item.id] ?? 0) * quantity}`,
                   )
                   .join(", ")}
                 )
@@ -681,7 +596,7 @@ export default function MenuDetail({
                 {selectedToppingLines
                   .map(
                     (item) =>
-                      `${item.label} * ${(toppings[item.id] ?? 0) * quantity}`,
+                      `${item.name} * ${(toppings[item.id] ?? 0) * quantity}`,
                   )
                   .join(", ")}
                 )
@@ -697,7 +612,7 @@ export default function MenuDetail({
                 {selectedDrinkLines
                   .map(
                     (item) =>
-                      `${item.label} * ${(drinks[item.id] ?? 0) * quantity}`,
+                      `${item.name} * ${(drinks[item.id] ?? 0) * quantity}`,
                   )
                   .join(", ")}
                 )
@@ -713,7 +628,7 @@ export default function MenuDetail({
                 {selectedSideLines
                   .map(
                     (item) =>
-                      `${item.label} * ${(sides[item.id] ?? 0) * quantity}`,
+                      `${item.name} * ${(sides[item.id] ?? 0) * quantity}`,
                   )
                   .join(", ")}
                 )
@@ -723,7 +638,7 @@ export default function MenuDetail({
           )}
         </div>
 
-        {/* 4. 총 주문 금액 */}
+        {/* 총 금액 */}
         <div className="flex items-center justify-between px-1">
           <span className="text-lg font-bold text-neutral-900">
             총 주문 금액
@@ -786,14 +701,13 @@ export default function MenuDetail({
         </div>
       )}
 
-      {/* 비로그인 안내 모달 */}
+      {/* 7. 비로그인 안내 모달 */}
       {guestNoticeOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
         >
-          {/* 팝업 박스: 안쪽 클릭은 닫히지 않게 막음 */}
           <div
             role="dialog"
             aria-modal="true"
@@ -806,7 +720,7 @@ export default function MenuDetail({
             <button
               type="button"
               onClick={() => setGuestNoticeOpen(false)}
-              className="rounded-md bg-[#7c1d1d] px-6 py-2.5 text-sm font-semibold text-white"
+              className="mt-4 rounded-md bg-[#7c1d1d] px-6 py-2.5 text-sm font-semibold text-white"
             >
               확인
             </button>
