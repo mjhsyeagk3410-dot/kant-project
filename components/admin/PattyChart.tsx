@@ -12,7 +12,7 @@ const PATTY_COLORS: Record<string, string> = {
 };
 
 export default function PattyChart({ data }: { data: PattyStat[] }) {
-  // 전체 버거 판매 수 = count 를 전부 더한 값
+  // 전체 패티 판매 수 = count 를 전부 더한 값 (기본 패티 + 추가 패티)
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
   return (
@@ -37,14 +37,18 @@ export default function PattyChart({ data }: { data: PattyStat[] }) {
                 <Cell key={item.patty} fill={PATTY_COLORS[item.patty]} />
               ))}
             </Pie>
-            <Tooltip formatter={(value, name) => [`${value}개`, name]} />
+            {/* zIndex : 설명 상자를 가운데 글자보다 앞에 표시 */}
+            <Tooltip
+              formatter={(value, name) => [`${value}개`, name]}
+              wrapperStyle={{ zIndex: 10 }}
+            />
           </PieChart>
         </ResponsiveContainer>
 
         {/* 도넛 가운데 글자 (차트 위에 겹침) */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-xl font-bold">{total}개</span>
-          <span className="text-xs text-gray-500">버거 판매</span>
+          <span className="text-xs text-gray-500">패티 판매</span>
         </div>
       </div>
 

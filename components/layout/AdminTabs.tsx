@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 
 // 상단 탭 4개 (label : 탭 글자, href : 누르면 갈 주소)
 const ADMIN_TABS = [
-  { label: "관리자페이지", href: "/admin/products" }, // 메뉴 관리 (서재홍)
-  { label: "매출 대시보드", href: "/admin" }, // 대시보드 (나)
-  { label: "회원목록", href: "/admin/members" }, // 회원 관리 (나)
-  { label: "주문관리", href: "/admin/orders" }, // 주문 관리 (박정은)
+  { label: "대시보드", href: "/admin" },
+  { label: "상품 관리", href: "/admin/products" },
+  { label: "주문 관리", href: "/admin/orders" },
+  { label: "회원 관리", href: "/admin/members" },
 ];
 
 export default function AdminTabs() {
