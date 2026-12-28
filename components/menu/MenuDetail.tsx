@@ -256,12 +256,9 @@ export default function MenuDetail({
   };
 
   const handleGoToMenuList = () => {
-    // 아래 임시코드(테스트하고 삭제)
-    console.log("[MenuDetail] go to /");
-    // 위 임시코드(테스트하고 삭제)
     resetSelectionState();
     setIsCartModalOpen(false);
-    router.push("/");
+    router.push("/menu");
   };
 
   // '확인' 클릭 시 장바구니로 자동 이동하지 않고 폼만 비움.
