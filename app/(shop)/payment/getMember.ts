@@ -15,7 +15,7 @@ export async function getMember(): Promise<Member | null> {
   if (!session) return null;
 
   const { rows } = await pool.query(
-    "SELECT name, phone, address FROM users WHERE id = $1",
+    "SELECT name, phone, address FROM users WHERE id = $1 AND status = '활성'",
     [session.userId],
   );
   return rows[0] ?? null;

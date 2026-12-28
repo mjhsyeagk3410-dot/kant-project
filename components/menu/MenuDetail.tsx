@@ -65,6 +65,30 @@ const PATTY_OPTIONS: {
   },
 ];
 
+function resolveMenuBasePattyKey(
+  category: string | null | undefined,
+): PattyKey | null {
+  const value = (category ?? "").trim();
+  if (value === "치킨버거" || value === "닭고기" || value === "치킨") {
+    return "chicken";
+  }
+  if (value === "소고기버거" || value === "소고기") {
+    return "beef";
+  }
+  if (value === "콩고기버거" || value === "콩고기") {
+    return "soy";
+  }
+  if (
+    value === "씨푸드버거" ||
+    value === "쉬림프" ||
+    value === "새우" ||
+    value === "씨푸드"
+  ) {
+    return "shrimp";
+  }
+  return null;
+}
+
 const TOPPING_OPTIONS = [
   { id: "cheese", label: "치즈", price: 500 },
   { id: "onion", label: "양파", price: 500 },
@@ -175,11 +199,33 @@ export default function MenuDetail({
   const totalAmount = unitPrice * quantity;
 
   // 같은 패티를 2개 이상 추가해도 뱃지는 종류별 1개씩, 최대 4종만 노출
-  const activePattyBadges = useMemo(
-    () =>
-      PATTY_OPTIONS.filter((item) => (patties[item.key] ?? 0) > 0).slice(0, 4),
-    [patties],
+  const basePattyKey = useMemo(
+    () => resolveMenuBasePattyKey(menu.category),
+    [menu.category],
   );
+
+  // 기본 메뉴 패티 배지를 맨 앞에 두고, 패티 추가 시 중복 없이 최대 4종 노출
+  const activePattyBadges = useMemo(() => {
+    const result: (typeof PATTY_OPTIONS)[number][] = [];
+
+    if (basePattyKey) {
+      const baseOption = PATTY_OPTIONS.find(
+        (item) => item.key === basePattyKey,
+      );
+      if (baseOption) result.push(baseOption);
+    }
+
+    for (const option of PATTY_OPTIONS) {
+      if (
+        (patties[option.key] ?? 0) > 0 &&
+        !result.some((r) => r.key === option.key)
+      ) {
+        result.push(option);
+      }
+    }
+
+    return result.slice(0, 4);
+  }, [basePattyKey, patties]);
 
   const selectedPattyLines = PATTY_OPTIONS.filter(
     (item) => (patties[item.key] ?? 0) > 0,
@@ -231,6 +277,7 @@ export default function MenuDetail({
       menuId: Number(menu.id),
       name: menu.name,
       price: menu.basePrice,
+      imageUrl: menu.imageUrl,
       bread: selectedBread,
       pattyCounts: patties,
       drinkCounts: drinks,
@@ -256,12 +303,9 @@ export default function MenuDetail({
   };
 
   const handleGoToMenuList = () => {
-    // 아래 임시코드(테스트하고 삭제)
-    console.log("[MenuDetail] go to /");
-    // 위 임시코드(테스트하고 삭제)
     resetSelectionState();
     setIsCartModalOpen(false);
-    router.push("/");
+    router.push("/menu");
   };
 
   // '확인' 클릭 시 장바구니로 자동 이동하지 않고 폼만 비움.

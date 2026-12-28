@@ -48,10 +48,9 @@ export default function CartPage() {
   const GRID_COLS =
     "grid grid-cols-[100px_1fr_1.5fr_140px_120px_60px] items-center gap-4 px-4";
 
-  // 장바구니가 있을 때
   return (
     <main className="mx-auto w-full max-w-content py-10">
-      <h1 className="text-3xl">장바구니</h1>
+      <h1 className="text-3xl mb-5">장바구니</h1>
       {isEmpty && (
         <p className="mt-4 text-center text-2xl font-bold text-[#922731]">
           장바구니가 비어 있습니다.
