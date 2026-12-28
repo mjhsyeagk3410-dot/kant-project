@@ -119,13 +119,13 @@ export default function PaymentForm({ member }: { member: Member | null }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               readOnly={isSameAsUser}
-              placeholder="입력하세요"
-              className={`${inputClass} w-125`}
+              placeholder="배달 수령자 이름을 입력하세요"
+              className={`${inputClass} w-140 mb-5`}
             />
           </div>
 
           {/* 연락처 (3칸) */}
-          <div className="flex items-center">
+          <div className="flex items-center mb-5">
             <label htmlFor="phone1" className="w-36">
               연락처
             </label>
@@ -137,7 +137,7 @@ export default function PaymentForm({ member }: { member: Member | null }) {
                 readOnly={isSameAsUser}
                 inputMode="numeric"
                 maxLength={3}
-                className={`${inputClass} w-37.5`}
+                className={`${inputClass} w-37.5 border-gray-400`}
               />
               <input
                 value={phone2}
@@ -145,9 +145,9 @@ export default function PaymentForm({ member }: { member: Member | null }) {
                 readOnly={isSameAsUser}
                 inputMode="numeric"
                 maxLength={4}
-                placeholder="입력하세요"
+                placeholder="입력하세요(4자리)"
                 aria-label="연락처 가운데 자리"
-                className={`${inputClass} w-37.5`}
+                className={`${inputClass} w-45`}
               />
               <input
                 value={phone3}
@@ -155,9 +155,9 @@ export default function PaymentForm({ member }: { member: Member | null }) {
                 readOnly={isSameAsUser}
                 inputMode="numeric"
                 maxLength={4}
-                placeholder="입력하세요"
+                placeholder="입력하세요(4자리)"
                 aria-label="연락처 끝자리"
-                className={`${inputClass} w-37.5`}
+                className={`${inputClass} w-45`}
               />
             </div>
           </div>
@@ -172,8 +172,8 @@ export default function PaymentForm({ member }: { member: Member | null }) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               readOnly={isSameAsUser}
-              placeholder="입력하세요"
-              className={`${inputClass} w-125`}
+              placeholder="배달 받으실 주소를 입력하세요"
+              className={`${inputClass} w-140`}
             />
           </div>
 

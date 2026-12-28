@@ -1,8 +1,8 @@
 // 빵 옵션 하나의 모양
 export type BreadOption = {
-  id: string; // 영어 id (예: "rice")
-  label: string; // 화면에 보이는 이름 (예: "라이스")
-  price: number; // 추가 금액
+  id: string;
+  label: string;
+  price: number;
 };
 
 // +/- 로 개수를 고르는 옵션 하나의 모양 (패티·음료·사이드)
