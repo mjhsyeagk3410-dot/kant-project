@@ -224,6 +224,7 @@ export default function MenuCatalog({
                   onClick={() => {
                     setSelectedMajor(major);
                     setSelectedCategory("전체");
+                    setCurrentPage(1);
                   }}
                   className={`cursor-pointer rounded-t-xl px-5 py-2 text-sm font-semibold transition-colors ${
                     isActive
@@ -251,7 +252,10 @@ export default function MenuCatalog({
               <button
                 key={category}
                 type="button"
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setCurrentPage(1);
+                }}
                 className={`cursor-pointer text-sm transition-colors ${
                   isActive
                     ? "font-bold text-[#8D262F]"
@@ -267,7 +271,10 @@ export default function MenuCatalog({
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            onChange={(e) => {
+              setSortBy(e.target.value as SortOption);
+              setCurrentPage(1);
+            }}
             aria-label="메뉴 정렬 기준"
             className="h-9 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-[#8D262F] focus:outline-none"
           >
@@ -282,7 +289,10 @@ export default function MenuCatalog({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="메뉴명을 검색해 보세요"
               className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
             />
@@ -305,7 +315,10 @@ export default function MenuCatalog({
             {normalizedQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  setSearchQuery("");
+                  setCurrentPage(1);
+                }}
                 className="cursor-pointer text-[#8D262F] underline"
               >
                 검색어 지우기
@@ -321,62 +334,116 @@ export default function MenuCatalog({
           </div>
         </div>
       ) : (
-        <section className="mt-6 grid grid-cols-4 items-start gap-4">
-          {sortedMenus.map((menu) => {
-            const cardBadge = getCardBadge(menu);
+        <>
+          <section className="mt-6 grid grid-cols-4 items-start gap-4">
+            {paginatedMenus.map((menu) => {
+              const cardBadge = getCardBadge(menu);
 
-            return (
-              <article
-                key={menu.id}
-                className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
-              >
-                <Link
-                  href={`/menu/${menu.id}`}
-                  className="flex flex-1 flex-col"
+              return (
+                <article
+                  key={menu.id}
+                  className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
                 >
-                  {cardBadge?.imageUrl && (
-                    <div className="mb-2 flex items-center justify-end">
-                      <img
-                        src={cardBadge.imageUrl}
-                        alt={`${cardBadge.name} 패티 배지`}
-                        title={cardBadge.name}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
-                    {menu.image_url ? (
-                      <img
-                        src={menu.image_url}
-                        alt={menu.name}
-                        width={400}
-                        height={400}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
-                        이미지 없음
+                  <Link
+                    href={`/menu/${menu.id}`}
+                    className="flex flex-1 flex-col"
+                  >
+                    {cardBadge?.imageUrl && (
+                      <div className="mb-2 flex items-center justify-end">
+                        <img
+                          src={cardBadge.imageUrl}
+                          alt={`${cardBadge.name} 패티 배지`}
+                          title={cardBadge.name}
+                          width={32}
+                          height={32}
+                          className="h-8 w-8 shrink-0 rounded-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
                       </div>
                     )}
-                  </div>
-                  <h2 className="mt-3 text-[20px] font-bold text-black">
-                    {menu.name}
-                  </h2>
-                  <p className="mt-1 text-[16px] text-gray-700">
-                    {menu.price.toLocaleString()}원
-                  </p>
-                </Link>
-              </article>
-            );
-          })}
-        </section>
+
+                    <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
+                      {menu.image_url ? (
+                        <img
+                          src={menu.image_url}
+                          alt={menu.name}
+                          width={400}
+                          height={400}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
+                          이미지 없음
+                        </div>
+                      )}
+                    </div>
+                    <h2 className="mt-3 text-[20px] font-bold text-black">
+                      {menu.name}
+                    </h2>
+                    <p className="mt-1 text-[16px] text-gray-700">
+                      {menu.price.toLocaleString()}원
+                    </p>
+                  </Link>
+                </article>
+              );
+            })}
+          </section>
+
+          <nav
+            aria-label="메뉴 페이지네이션"
+            className="mt-10 flex items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              disabled={safeCurrentPage === 1}
+              onClick={() => {
+                setCurrentPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              이전
+            </button>
+
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
+              (page) => {
+                const isActive = page === safeCurrentPage;
+                return (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(page);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={`cursor-pointer rounded border px-3.5 py-1.5 text-sm font-semibold ${
+                      isActive
+                        ? "border-[#8D262F] bg-[#8D262F] text-white"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-[#8D262F] hover:text-[#8D262F]"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                );
+              },
+            )}
+
+            <button
+              type="button"
+              disabled={safeCurrentPage === totalPages}
+              onClick={() => {
+                setCurrentPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              다음
+            </button>
+          </nav>
+        </>
       )}
     </div>
   );
