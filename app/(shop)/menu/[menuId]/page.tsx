@@ -12,8 +12,6 @@ type PageProps = {
   params: Promise<{ menuId: string }>;
 };
 
-export const dynamic = "force-dynamic";
-
 const OPTION_TYPES: readonly OptionGroupKey[] = [
   "bread",
   "patty",

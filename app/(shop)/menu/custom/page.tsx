@@ -6,8 +6,6 @@ import MenuDetail, {
 } from "@/components/menu/MenuDetail";
 import { getSession } from "@/lib/session";
 
-export const dynamic = "force-dynamic";
-
 const CUSTOM_MENU = {
   id: 9999,
   name: "나만의 커스텀 버거",
