@@ -9,6 +9,8 @@ type PageProps = {
   params: Promise<{ menuId: string }>;
 };
 
+export const dynamic = "force-dynamic";
+
 async function MenuDetailLoader({
   params,
 }: {
@@ -34,6 +36,40 @@ async function MenuDetailLoader({
     notFound();
   }
 
+  type OptionRow = {
+    id: number;
+    name: string;
+    price: number;
+    category: string | null;
+    menu_type: string;
+  };
+
+  const OPTION_TYPES = ["bread", "patty", "topping", "drink", "side"] as const;
+  type OptionType = (typeof OPTION_TYPES)[number];
+
+  const { rows: optionRows } = await pool.query<OptionRow>(
+    `SELECT id, name, price, category, menu_type
+     FROM public.menus
+     WHERE menu_type = ANY($1::text[])
+       AND status = 'on_sale'
+     ORDER BY id ASC`,
+    [[...OPTION_TYPES]],
+  );
+
+  const optionGroups: Record<OptionType, OptionRow[]> = {
+    bread: [],
+    patty: [],
+    topping: [],
+    drink: [],
+    side: [],
+  };
+
+  for (const row of optionRows) {
+    if (row.menu_type in optionGroups) {
+      optionGroups[row.menu_type as OptionType].push(row);
+    }
+  }
+
   // TODO: 팀 인증(세션/쿠키/Supabase Auth) 확정 시 실제 검증 로직으로 교체
   const isLoggedIn = (await getSession()) !== null;
 
@@ -46,7 +82,13 @@ async function MenuDetailLoader({
     imageUrl: menu.image_url ?? undefined,
   };
 
-  return <MenuDetail menu={normalizedMenu} isLoggedIn={isLoggedIn} />;
+  return (
+    <MenuDetail
+      menu={normalizedMenu}
+      isLoggedIn={isLoggedIn}
+      optionGroups={optionGroups}
+    />
+  );
 }
 
 export default function MenuDetailPage({ params }: PageProps) {
