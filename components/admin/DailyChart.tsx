@@ -28,6 +28,19 @@ const HOVER_COLOR = "#F3F4F6"; // 마우스를 올린 날짜의 배경
 const toWon = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 const toManwon = (value: number) => `${value / 10000}만`;
 
+// 매출 눈금 : 최고 매출 점 위에 "최고 ○○원" 글자가 들어갈 여유(20% 이상)를 두고
+// 보기 좋은 숫자(6만, 12만, 18만 …)로 4칸 나눔
+// (기본 눈금은 최고 매출에 딱 맞춰 끝나서 점이 맨 위에 붙고 글자가 잘림)
+const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+function getSalesAxis(max: number) {
+  if (max <= 0) return {}; // 매출이 없으면 recharts 기본 눈금 사용
+  const roughStep = (max * 1.2) / 4;
+  const unit = 10 ** Math.floor(Math.log10(roughStep));
+  const step = NICE_STEPS.find((n) => n * unit >= roughStep)! * unit;
+  const ticks = [0, step, step * 2, step * 3, step * 4];
+  return { ticks, domain: [0, step * 4] as [number, number] };
+}
+
 // 마우스를 올렸을 때 나오는 상자 글자 : [값, 이름]
 const formatTooltip = (value: unknown, name: unknown): [string, string] =>
   name === "sales"
@@ -130,12 +143,11 @@ export default function DailyChart({
   ));
 
   // 매출 선의 점
-  const salesDot = (
-    <SalesDot
-      max={Math.max(...data.map((day) => day.sales))}
-      lastIndex={data.length - 1}
-    />
-  );
+  const maxSales = Math.max(...data.map((day) => day.sales));
+  const salesDot = <SalesDot max={maxSales} lastIndex={data.length - 1} />;
+
+  // 매출 눈금 (최고 매출 글자가 잘리지 않게 위쪽 여유 포함)
+  const salesAxis = getSalesAxis(maxSales);
 
   // 나눠진 차트 2개 : 합치면 가운데로 모이면서 사라짐
   const splitClass = merged
@@ -227,6 +239,7 @@ export default function DailyChart({
                         fontSize={11}
                         width={40}
                         tickFormatter={toManwon}
+                        {...salesAxis}
                       />
                       <Tooltip formatter={formatTooltip} />
                       <Line
@@ -273,6 +286,7 @@ export default function DailyChart({
                       fontSize={11}
                       width={40}
                       tickFormatter={toManwon}
+                      {...salesAxis}
                     />
                     <Tooltip formatter={formatTooltip} />
                     <Bar
