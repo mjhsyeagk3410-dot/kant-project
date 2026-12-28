@@ -5,7 +5,14 @@ import Image from "next/image";
 
 import AuthLinks from "@/components/layout/AuthLinks";
 import { CartProvider } from "./(shop)/cart/CartContext";
+import { Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
+
+const notoSanKr = Noto_Sans_KR({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-noto-sans-kr",
+});
 
 export const metadata: Metadata = {
   title: "BURGER LAB",
@@ -14,8 +21,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
-      <body className="min-h-screen flex flex-col bg-white text-neutral-900">
+    <html lang="ko" className={notoSanKr.variable}>
+      <body className="min-h-screen flex flex-col bg-white text-neutral-900 font-sans">
         <CartProvider>
           {/* 공통 헤더 */}
           <header className="mx-auto w-full max-w-7xl border-b border-neutral-200 bg-white px-4">
