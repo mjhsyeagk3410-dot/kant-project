@@ -10,7 +10,7 @@ export default function ShopHeader() {
       <div className="flex h-16 items-center justify-between">
         {/* 왼쪽: 로고 + 메인 내비게이션 */}
         <div className="flex items-center gap-10">
-          <Link href="/" className="shrink-0">
+          <Link href="/?reset=1" className="shrink-0">
             <Image
               src="/burgerlab-logo.png"
               alt="버거랩 홈"
