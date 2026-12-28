@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Menu, Menucategory } from "@/types/menu";
 import Link from "next/link";
 
@@ -50,6 +51,17 @@ const LOCAL_PATTY_BADGE_SRC: Record<string, string> = {
 const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
 
+const LOCAL_CUSTOM_MENUS: Menu[] = [
+  {
+    id: 9999,
+    name: "나만의 커스텀 버거",
+    price: 7500,
+    category: "소고기",
+    menu_type: "burger",
+    image_url: null, // 실제 이미지 경로가 있으면 "/images/custom-burger.png"처럼 입력
+  },
+];
+
 type SortOption = "recommended" | "latest" | "priceAsc" | "priceDesc";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -63,11 +75,31 @@ export default function MenuCatalog({
   initialMenus,
   pattyBadges = [],
 }: MenuCatalogProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [selectedMajor, setSelectedMajor] = useState<MajorCategory>("전체");
   const [selectedCategory, setSelectedCategory] =
     useState<Menucategory>("전체");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
+
+  const ITEMS_PER_PAGE = 8;
+
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    if (searchParams.get("reset") !== "1") return;
+
+    setSelectedMajor("전체");
+    setSelectedCategory("전체");
+    setSearchQuery("");
+    setSortBy("recommended");
+    setCurrentPage(1);
+
+    router.replace(pathname, { scroll: false });
+  }, [searchParams, pathname, router]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -112,13 +144,12 @@ export default function MenuCatalog({
     };
   };
 
-  const burgerMenus = useMemo(
-    () =>
-      initialMenus.filter(
-        (menu) => (menu.menu_type ?? "").trim().toLowerCase() === "burger",
-      ),
-    [initialMenus],
-  );
+  const burgerMenus = useMemo(() => {
+    const dbBurgers = initialMenus.filter(
+      (menu) => (menu.menu_type ?? "").trim().toLowerCase() === "burger",
+    );
+    return [...LOCAL_CUSTOM_MENUS, ...dbBurgers];
+  }, [initialMenus]);
 
   const newMenuIds = useMemo(() => {
     const sortedIds = [...burgerMenus]
@@ -131,7 +162,7 @@ export default function MenuCatalog({
   const filteredMenus = useMemo(() => {
     return burgerMenus.filter((menu) => {
       if (selectedMajor === "커스텀") {
-        return false;
+        return menu.id === 9999;
       }
 
       if (selectedMajor === "추천메뉴" && !RECOMMENDED_MENU_IDS.has(menu.id)) {
@@ -186,11 +217,23 @@ export default function MenuCatalog({
     }
   }, [filteredMenus, sortBy, newMenuIds]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedMenus.length / ITEMS_PER_PAGE),
+  );
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedMenus = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
+    return sortedMenus.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [sortedMenus, safeCurrentPage]);
+
   const handleResetFilters = () => {
     setSelectedMajor("전체");
     setSelectedCategory("전체");
     setSearchQuery("");
     setSortBy("recommended");
+    setCurrentPage(1);
   };
 
   return (
@@ -208,6 +251,7 @@ export default function MenuCatalog({
                   onClick={() => {
                     setSelectedMajor(major);
                     setSelectedCategory("전체");
+                    setCurrentPage(1);
                   }}
                   className={`cursor-pointer rounded-t-xl px-5 py-2 text-sm font-semibold transition-colors ${
                     isActive
@@ -235,7 +279,10 @@ export default function MenuCatalog({
               <button
                 key={category}
                 type="button"
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setCurrentPage(1);
+                }}
                 className={`cursor-pointer text-sm transition-colors ${
                   isActive
                     ? "font-bold text-[#8D262F]"
@@ -248,17 +295,38 @@ export default function MenuCatalog({
           })}
         </div>
 
-        <div className="relative w-full sm:w-80 lg:w-96">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="메뉴명을 검색해 보세요"
-            className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
-          />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">
-            🔍
-          </span>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value as SortOption);
+              setCurrentPage(1);
+            }}
+            aria-label="메뉴 정렬 기준"
+            className="h-9 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-[#8D262F] focus:outline-none"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative w-full sm:w-72 lg:w-80">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="메뉴명을 검색해 보세요"
+              className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">
+              🔍
+            </span>
+          </div>
         </div>
       </div>
 
@@ -274,7 +342,10 @@ export default function MenuCatalog({
             {normalizedQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  setSearchQuery("");
+                  setCurrentPage(1);
+                }}
                 className="cursor-pointer text-[#8D262F] underline"
               >
                 검색어 지우기
@@ -290,62 +361,115 @@ export default function MenuCatalog({
           </div>
         </div>
       ) : (
-        <section className="mt-6 grid grid-cols-4 items-start gap-4">
-          {filteredMenus.map((menu) => {
-            const cardBadge = getCardBadge(menu);
+        <>
+          <section className="mt-6 grid grid-cols-4 items-start gap-4">
+            {paginatedMenus.map((menu) => {
+              const cardBadge = getCardBadge(menu);
+              const href =
+                menu.id === 9999 ? "/menu/custom" : `/menu/${menu.id}`;
 
-            return (
-              <article
-                key={menu.id}
-                className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
-              >
-                <Link
-                  href={`/menu/${menu.id}`}
-                  className="flex flex-1 flex-col"
+              return (
+                <article
+                  key={menu.id}
+                  className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
                 >
-                  {cardBadge?.imageUrl && (
-                    <div className="mb-2 flex items-center justify-end">
-                      <img
-                        src={cardBadge.imageUrl}
-                        alt={`${cardBadge.name} 패티 배지`}
-                        title={cardBadge.name}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
-                    {menu.image_url ? (
-                      <img
-                        src={menu.image_url}
-                        alt={menu.name}
-                        width={400}
-                        height={400}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
-                        이미지 없음
+                  <Link href={href} className="flex flex-1 flex-col">
+                    {cardBadge?.imageUrl && (
+                      <div className="mb-2 flex items-center justify-end">
+                        <img
+                          src={cardBadge.imageUrl}
+                          alt={`${cardBadge.name} 패티 배지`}
+                          title={cardBadge.name}
+                          width={32}
+                          height={32}
+                          className="h-8 w-8 shrink-0 rounded-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
                       </div>
                     )}
-                  </div>
-                  <h2 className="mt-3 text-[20px] font-bold text-black">
-                    {menu.name}
-                  </h2>
-                  <p className="mt-1 text-[16px] text-gray-700">
-                    {menu.price.toLocaleString()}원
-                  </p>
-                </Link>
-              </article>
-            );
-          })}
-        </section>
+
+                    <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
+                      {menu.image_url ? (
+                        <img
+                          src={menu.image_url}
+                          alt={menu.name}
+                          width={400}
+                          height={400}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
+                          이미지 없음
+                        </div>
+                      )}
+                    </div>
+                    <h2 className="mt-3 text-[20px] font-bold text-black">
+                      {menu.name}
+                    </h2>
+                    <p className="mt-1 text-[16px] text-gray-700">
+                      {menu.price.toLocaleString()}원
+                    </p>
+                  </Link>
+                </article>
+              );
+            })}
+          </section>
+
+          <nav
+            aria-label="메뉴 페이지네이션"
+            className="mt-10 flex items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              disabled={safeCurrentPage === 1}
+              onClick={() => {
+                setCurrentPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              이전
+            </button>
+
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
+              (page) => {
+                const isActive = page === safeCurrentPage;
+                return (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(page);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={`cursor-pointer rounded border px-3.5 py-1.5 text-sm font-semibold ${
+                      isActive
+                        ? "border-[#8D262F] bg-[#8D262F] text-white"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-[#8D262F] hover:text-[#8D262F]"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                );
+              },
+            )}
+
+            <button
+              type="button"
+              disabled={safeCurrentPage === totalPages}
+              onClick={() => {
+                setCurrentPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              다음
+            </button>
+          </nav>
+        </>
       )}
     </div>
   );
