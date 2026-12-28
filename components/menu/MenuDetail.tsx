@@ -122,8 +122,8 @@ export default function MenuDetail({
   const totalAmount = unitPrice * quantity;
 
   const basePattyKey = useMemo(
-    () => resolvePattyKey(menu.category),
-    [menu.category],
+    () => (Number(menu.id) === 9999 ? null : resolvePattyKey(menu.category)),
+    [menu.id, menu.category],
   );
 
   const activePattyBadges = useMemo(() => {

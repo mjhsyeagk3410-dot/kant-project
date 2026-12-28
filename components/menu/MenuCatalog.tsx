@@ -55,7 +55,7 @@ const LOCAL_CUSTOM_MENUS: Menu[] = [
   {
     id: 9999,
     name: "나만의 커스텀 버거",
-    price: 7500,
+    price: 1000,
     category: "소고기",
     menu_type: "burger",
     image_url: null, // 실제 이미지 경로가 있으면 "/images/custom-burger.png"처럼 입력
@@ -114,6 +114,7 @@ export default function MenuCatalog({
   }, [pattyBadges]);
 
   const getCardBadge = (menu: Menu) => {
+    if (menu.id === 9999) return null;
     const category = (menu.category ?? "").trim();
 
     let name: string | null = null;

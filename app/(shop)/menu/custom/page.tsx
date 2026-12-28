@@ -10,7 +10,7 @@ const CUSTOM_MENU = {
   id: 9999,
   name: "나만의 커스텀 버거",
   description: "임시 커스텀 메뉴 테스트",
-  basePrice: 7500,
+  basePrice: 1000,
   category: "소고기",
   imageUrl: undefined,
 };
