@@ -248,17 +248,32 @@ export default function MenuCatalog({
           })}
         </div>
 
-        <div className="relative w-full sm:w-80 lg:w-96">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="메뉴명을 검색해 보세요"
-            className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
-          />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">
-            🔍
-          </span>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            aria-label="메뉴 정렬 기준"
+            className="h-9 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-[#8D262F] focus:outline-none"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative w-full sm:w-72 lg:w-80">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="메뉴명을 검색해 보세요"
+              className="w-full rounded-lg border border-gray-300 py-2 pl-4 pr-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#8D262F] focus:outline-none"
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">
+              🔍
+            </span>
+          </div>
         </div>
       </div>
 
@@ -291,7 +306,7 @@ export default function MenuCatalog({
         </div>
       ) : (
         <section className="mt-6 grid grid-cols-4 items-start gap-4">
-          {filteredMenus.map((menu) => {
+          {sortedMenus.map((menu) => {
             const cardBadge = getCardBadge(menu);
 
             return (
