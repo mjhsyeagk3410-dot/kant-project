@@ -1,4 +1,5 @@
 import dayjs, { SEOUL } from "@/lib/dayjs";
+import OrderStatusText from "@/components/admin/OrderStatusText";
 import type { RecentOrder } from "@/lib/types";
 
 // orders : 최근 주문 배열 (최신이 맨 앞)
@@ -31,7 +32,9 @@ export default function RecentOrderTable({
             <td className="text-right">
               {order.totalPrice.toLocaleString("ko-KR")}원
             </td>
-            <td>{order.status}</td>
+            <td>
+              <OrderStatusText status={order.status} />
+            </td>
             <td>{dayjs(order.orderedAt).tz(SEOUL).format("YY.MM.DD HH:mm")}</td>
           </tr>
         ))}

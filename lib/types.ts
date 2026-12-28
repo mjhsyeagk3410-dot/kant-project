@@ -1,3 +1,9 @@
+// 대시보드 : 차트 기간 (서울 날짜, 양 끝 날짜 포함)
+export type DateRange = {
+  from: string; // 시작일 (예 : "2026-12-01")
+  to: string; // 종료일 (예 : "2026-12-28")
+};
+
 // 대시보드 : 하루치 주문 수·매출
 export type DailyStat = {
   date: string; // 차트 가로축 날짜 (예 : "11/24")
