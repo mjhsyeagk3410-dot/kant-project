@@ -22,13 +22,14 @@ export async function updateProfile(
 
   const gender = formData.get("gender");
 
-  await updateUserProfile(session.userId, {
+  const updated = await updateUserProfile(session.userId, {
     name,
     address,
     phone,
     birthDate: (formData.get("birthDate") as string) || null,
     gender: gender === "male" || gender === "female" ? gender : null,
   });
+  if (!updated) return { error: "이용할 수 없는 계정입니다." };
 
   refresh();
   return { message: "저장되었습니다." };
