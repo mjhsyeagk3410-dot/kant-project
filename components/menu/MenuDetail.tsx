@@ -1,8 +1,48 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CartDraftItem } from "@/app/(shop)/cart/cartOptions";
+import React, { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  PATTY_OPTIONS,
+  DRINK_OPTIONS,
+  SIDE_OPTIONS,
+  CART_STORAGE_KEY,
+  type CartDraftItem,
+} from "@/app/(shop)/cart/cartOptions";
+
+// 옵션 이름(또는 키워드)으로 cartOptions.ts의 id를 찾는 헬퍼
+function normalizeOptionName(name: string): string {
+  return name.replace(/\s+/g, "").toLowerCase();
+}
+
+function mapCountsToDraftIds(
+  items: MenuOptionItem[],
+  counts: Record<number, number>,
+  staticOptions: readonly { id: string; label: string }[],
+): Record<string, number> {
+  const result: Record<string, number> = {};
+
+  for (const item of items) {
+    const count = counts[item.id] ?? 0;
+    if (count <= 0) continue;
+
+    const normalizedItemName = normalizeOptionName(item.name);
+    const matched = staticOptions.find((opt) => {
+      const normalizedLabel = normalizeOptionName(opt.label);
+      return (
+        normalizedItemName === normalizedLabel ||
+        normalizedItemName.includes(normalizedLabel) ||
+        normalizedLabel.includes(normalizedItemName)
+      );
+    });
+
+    if (matched) {
+      result[matched.id] = (result[matched.id] ?? 0) + count;
+    }
+  }
+
+  return result;
+}
 
 export interface MenuOptionItem {
   id: number;
@@ -29,8 +69,6 @@ interface MenuDetailProps {
 }
 
 type PattyKey = "chicken" | "beef" | "soy" | "shrimp";
-
-const CART_STORAGE_KEY = "kant_burger_cart";
 
 const PATTY_BADGE_MAP: Record<PattyKey, { label: string; badgeSrc: string }> = {
   chicken: { label: "치킨", badgeSrc: "/badges/badge_chicken.png" },
@@ -66,6 +104,7 @@ export default function MenuDetail({
   onResetOptions,
 }: MenuDetailProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const breadOptions = optionGroups.bread ?? [];
   const pattyOptions = optionGroups.patty ?? [];
@@ -174,6 +213,12 @@ export default function MenuDetail({
     setQuantity(1);
     onResetOptions?.();
   };
+  useEffect(() => {
+    resetSelectionState();
+    setIsCartModalOpen(false);
+    setGuestNoticeOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, menu.id]);
 
   const persistToCart = () => {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
@@ -185,6 +230,11 @@ export default function MenuDetail({
       currentCart = [];
     }
 
+    const isBasicBread =
+      !selectedBread ||
+      selectedBread.price === 0 ||
+      selectedBread.name.includes("기본");
+
     const nextItem = {
       menuId: Number(menu.id),
       name: menu.name,
@@ -192,15 +242,15 @@ export default function MenuDetail({
       imageUrl: menu.imageUrl,
       bread: selectedBread
         ? {
-            id: String(selectedBread.id),
+            id: isBasicBread ? "basic" : String(selectedBread.id),
             label: selectedBread.name,
             price: selectedBread.price,
           }
         : undefined,
-      pattyCounts: patties,
-      toppingCounts: toppings,
-      drinkCounts: drinks,
-      sideCounts: sides,
+      pattyCounts: mapCountsToDraftIds(pattyOptions, patties, PATTY_OPTIONS),
+      toppingCounts: toppings, // CartContext 미수정 시 화면/합계에는 미반영
+      drinkCounts: mapCountsToDraftIds(drinkOptions, drinks, DRINK_OPTIONS),
+      sideCounts: mapCountsToDraftIds(sideOptions, sides, SIDE_OPTIONS),
       quantity,
       totalAmount,
     } as CartDraftItem;
