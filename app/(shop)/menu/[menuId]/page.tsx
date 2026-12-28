@@ -36,6 +36,7 @@ async function MenuDetailLoader({
     `SELECT id, name, price, category, menu_type, image_url
      FROM public.menus
      WHERE id = $1
+      AND status = 'on_sale'
      LIMIT 1`,
     [menuId],
   );
