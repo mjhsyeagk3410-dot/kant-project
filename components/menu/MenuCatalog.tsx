@@ -69,6 +69,10 @@ export default function MenuCatalog({
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
 
+  const ITEMS_PER_PAGE = 8;
+
+  const [currentPage, setCurrentPage] = useState(1);
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const badgeImageMap = useMemo(() => {
@@ -186,11 +190,23 @@ export default function MenuCatalog({
     }
   }, [filteredMenus, sortBy, newMenuIds]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedMenus.length / ITEMS_PER_PAGE),
+  );
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedMenus = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
+    return sortedMenus.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [sortedMenus, safeCurrentPage]);
+
   const handleResetFilters = () => {
     setSelectedMajor("전체");
     setSelectedCategory("전체");
     setSearchQuery("");
     setSortBy("recommended");
+    setCurrentPage(1);
   };
 
   return (
