@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updateProfile } from "./actions";
 import type { UserProfile } from "@/lib/auth";
+import PhoneInput from "@/components/PhoneInput";
 
 // 한 줄 공통 스타일 (장바구니 목록 한 줄과 같은 양식) : 왼쪽 항목명 | 오른쪽 입력칸
 const row = "grid grid-cols-[200px_1fr] items-center gap-4 border-b px-8 py-4";
@@ -46,16 +47,10 @@ export default function ProfileForm({ profile }: { profile: UserProfile }) {
         </div>
 
         <div className={row}>
-          <label htmlFor="phone" className="font-bold">
-            연락처
-          </label>
-          <input
-            id="phone"
-            name="phone"
-            defaultValue={profile.phone ?? ""}
-            placeholder="010-1234-5678"
-            className="basic px-3"
-          />
+          <span className="font-bold">연락처</span>
+          <div className="w-72">
+            <PhoneInput defaultValue={profile.phone} />
+          </div>
         </div>
 
         <div className={row}>
