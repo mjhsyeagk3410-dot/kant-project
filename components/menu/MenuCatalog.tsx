@@ -364,51 +364,50 @@ export default function MenuCatalog({
                   : `/menu/${menu.id}`;
 
               return (
-                <article
+                <Link
                   key={menu.id}
-                  className="flex flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
+                  href={href}
+                  className="flex flex-1 flex-col rounded border border-[#D9D9D9] bg-white p-4 transition-colors hover:border-[#8D262F]"
                 >
-                  <Link href={href} className="flex flex-1 flex-col">
+                  <div className="mb-2 flex h-8 items-center justify-end">
                     {cardBadge?.imageUrl && (
-                      <div className="mb-2 flex items-center justify-end">
-                        <img
-                          src={cardBadge.imageUrl}
-                          alt={`${cardBadge.name} 패티 배지`}
-                          title={cardBadge.name}
-                          width={32}
-                          height={32}
-                          className="h-8 w-8 shrink-0 rounded-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
+                      <img
+                        src={cardBadge.imageUrl}
+                        alt={`${cardBadge.name} 패티 배지`}
+                        title={cardBadge.name}
+                        width={32}
+                        height={32}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
+                    {menu.image_url ? (
+                      <img
+                        src={menu.image_url}
+                        alt={menu.name}
+                        width={400}
+                        height={400}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
+                        이미지 없음
                       </div>
                     )}
-
-                    <div className="aspect-square w-full overflow-hidden rounded bg-[#D9D9D9]/40">
-                      {menu.image_url ? (
-                        <img
-                          src={menu.image_url}
-                          alt={menu.name}
-                          width={400}
-                          height={400}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-[14px] text-gray-500">
-                          이미지 없음
-                        </div>
-                      )}
-                    </div>
-                    <h2 className="mt-3 text-[20px] font-bold text-black">
-                      {menu.name}
-                    </h2>
-                    <p className="mt-1 text-[16px] text-gray-700">
-                      {menu.price.toLocaleString()}원
-                    </p>
-                  </Link>
-                </article>
+                  </div>
+                  <h2 className="mt-3 text-[20px] font-bold text-black">
+                    {menu.name}
+                  </h2>
+                  <p className="mt-1 text-[16px] text-gray-700">
+                    {menu.price.toLocaleString()}원
+                  </p>
+                </Link>
               );
             })}
           </section>
