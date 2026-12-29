@@ -35,6 +35,7 @@ export interface Menu {
   category: DbBurgerCategory | null;
   image_url?: string | null;
   description?: string | null;
+  created_at?: string | null;
 }
 
 export type Menus = Menu[];

@@ -14,6 +14,7 @@ export type PattyBadgeItem = {
 type MenuCatalogProps = {
   initialMenus: Menu[];
   pattyBadges?: PattyBadgeItem[];
+  salesCountByMenuId?: Record<number, number>;
 };
 
 type MajorCategory = "전체" | "커스텀" | "추천메뉴" | "신상품";
@@ -52,9 +53,15 @@ const RECOMMENDED_MENU_IDS = new Set<number>([1, 3, 5, 7]);
 const NEW_MENU_COUNT = 6;
 const CUSTOM_MENU_ID = 54;
 
-type SortOption = "recommended" | "latest" | "priceAsc" | "priceDesc";
+type SortOption =
+  | "popular"
+  | "recommended"
+  | "latest"
+  | "priceAsc"
+  | "priceDesc";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "popular", label: "많이 팔린 순" },
   { value: "recommended", label: "추천순" },
   { value: "latest", label: "최신순" },
   { value: "priceAsc", label: "가격 낮은순" },
@@ -64,6 +71,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 export default function MenuCatalog({
   initialMenus,
   pattyBadges = [],
+  salesCountByMenuId = {},
 }: MenuCatalogProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -146,7 +154,11 @@ export default function MenuCatalog({
 
   const newMenuIds = useMemo(() => {
     const sortedIds = [...burgerMenus]
-      .sort((a, b) => b.id - a.id)
+      .sort(
+        (a, b) =>
+          (Date.parse(b.created_at ?? "") || 0) -
+            (Date.parse(a.created_at ?? "") || 0) || b.id - a.id,
+      )
       .slice(0, NEW_MENU_COUNT)
       .map((menu) => menu.id);
     return new Set<number>(sortedIds);
@@ -187,6 +199,12 @@ export default function MenuCatalog({
     const list = [...filteredMenus];
 
     switch (sortBy) {
+      case "popular":
+        return list.sort(
+          (a, b) =>
+            (salesCountByMenuId[b.id] ?? 0) - (salesCountByMenuId[a.id] ?? 0) ||
+            a.id - b.id,
+        );
       case "recommended":
         // 추천메뉴(RECOMMENDED_MENU_IDS)에 있는 메뉴 우선, 나머지는 id 오름차순
         return list.sort(
@@ -195,11 +213,10 @@ export default function MenuCatalog({
               Number(RECOMMENDED_MENU_IDS.has(a.id)) || a.id - b.id,
         );
       case "latest":
-        // 신상품(newMenuIds)에 있는 메뉴 우선, 그다음 id 내림차순
         return list.sort(
           (a, b) =>
-            Number(newMenuIds.has(b.id)) - Number(newMenuIds.has(a.id)) ||
-            b.id - a.id,
+            (Date.parse(b.created_at ?? "") || 0) -
+              (Date.parse(a.created_at ?? "") || 0) || b.id - a.id,
         );
       case "priceAsc":
         return list.sort((a, b) => a.price - b.price || a.id - b.id);
@@ -208,7 +225,7 @@ export default function MenuCatalog({
       default:
         return list;
     }
-  }, [filteredMenus, sortBy, newMenuIds]);
+  }, [filteredMenus, sortBy, newMenuIds, salesCountByMenuId]);
 
   const totalPages = Math.max(
     1,
