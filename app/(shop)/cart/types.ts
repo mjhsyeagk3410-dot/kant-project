@@ -13,7 +13,8 @@ export type Menu = {
 
 // 버거에 추가한 옵션
 export type CartOption = {
-  name: string; // 옵션 이름 → "제로콜라"
+  menuId?: number; // 옵션의 menus.id → 7 (예전에 담긴 항목에는 없을 수 있음)
+  name: string; // 옵션 이름 → "콜라(제로)"
   price: number; // 옵션 1개당 추가 금액 → 1000
   count: number; // 옵션 개수 → 3
 };

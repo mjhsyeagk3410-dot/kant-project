@@ -2,24 +2,16 @@
 
 import { pool } from "@/lib/db";
 import { getSession } from "@/lib/session";
-import type { CartItem } from "@/app/(shop)/cart/types";
+import type { CartItem, CartOption } from "@/app/(shop)/cart/types";
 import {
-  BREAD_OPTIONS,
-  PATTY_OPTIONS,
-  DRINK_OPTIONS,
-  SIDE_OPTIONS,
+  BREAD_PREFIX,
+  findOptionMenu,
+  toBreadOptionName,
 } from "@/app/(shop)/cart/cartOptions";
+import { getOptionMenus } from "@/lib/api/optionMenus";
 
 // 배달 정보
 type DeliveryInfo = { name: string; phone: string; address: string };
-
-// 옵션 이름 → 1개 가격
-const OPTION_PRICE = new Map<string, number>([
-  ...BREAD_OPTIONS.map((o) => [`빵 변경(${o.label})`, o.price] as const),
-  ...[...PATTY_OPTIONS, ...DRINK_OPTIONS, ...SIDE_OPTIONS].map(
-    (o) => [o.label, o.price] as const,
-  ),
-]);
 
 const fail = (error: string) => ({ ok: false as const, error });
 
@@ -46,6 +38,9 @@ export async function createOrder(cart: CartItem[], delivery: DeliveryInfo) {
   );
   const menuPrice = new Map(menus.map((m) => [Number(m.id), Number(m.price)]));
 
+  // 옵션 가격도 DB(menus)에서 가져오기
+  const optionMenus = await getOptionMenus();
+
   // ── 4. 줄마다 금액 다시 계산 ──
   const items = [];
   for (const item of cart) {
@@ -63,16 +58,31 @@ export async function createOrder(cart: CartItem[], delivery: DeliveryInfo) {
     }
 
     let optionTotal = 0;
+    const options: CartOption[] = [];
     for (const option of item.options) {
-      const price = OPTION_PRICE.get(option.name);
-      if (price === undefined || option.count < 1) {
+      const optionMenu = findOptionMenu(option, optionMenus);
+      if (!optionMenu || !Number.isInteger(option.count) || option.count < 1) {
         return fail("옵션 정보를 확인해 주세요.");
       }
-      optionTotal += price * option.count;
+      optionTotal += optionMenu.price * option.count;
+      // 이름·가격은 DB 값으로 저장
+      options.push({
+        menuId: optionMenu.id,
+        name: option.name.startsWith(BREAD_PREFIX)
+          ? toBreadOptionName(optionMenu.name)
+          : optionMenu.name,
+        price: optionMenu.price,
+        count: option.count,
+      });
     }
 
     const unitPrice = base + optionTotal;
-    items.push({ ...item, unitPrice, subtotal: unitPrice * item.quantity });
+    items.push({
+      ...item,
+      options,
+      unitPrice,
+      subtotal: unitPrice * item.quantity,
+    });
   }
   const totalAmount = items.reduce((sum, i) => sum + i.subtotal, 0);
   const totalQuantity = items.reduce((sum, i) => sum + i.quantity, 0);

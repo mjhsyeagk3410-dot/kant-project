@@ -3,45 +3,26 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  PATTY_OPTIONS,
-  DRINK_OPTIONS,
-  SIDE_OPTIONS,
+  BASIC_BREAD_NAME,
   CART_STORAGE_KEY,
+  toBreadOptionName,
   type CartDraftItem,
 } from "@/app/(shop)/cart/cartOptions";
+import type { CartOption } from "@/app/(shop)/cart/types";
 
-// 옵션 이름(또는 키워드)으로 cartOptions.ts의 id를 찾는 헬퍼
-function normalizeOptionName(name: string): string {
-  return name.replace(/\s+/g, "").toLowerCase();
-}
-
-function mapCountsToDraftIds(
+// 고른 옵션(개수 > 0)을 장바구니 옵션으로 변환 (id·이름·가격 모두 DB menus 기준)
+function toCartOptions(
   items: MenuOptionItem[],
   counts: Record<number, number>,
-  staticOptions: readonly { id: string; label: string }[],
-): Record<string, number> {
-  const result: Record<string, number> = {};
-
-  for (const item of items) {
-    const count = counts[item.id] ?? 0;
-    if (count <= 0) continue;
-
-    const normalizedItemName = normalizeOptionName(item.name);
-    const matched = staticOptions.find((opt) => {
-      const normalizedLabel = normalizeOptionName(opt.label);
-      return (
-        normalizedItemName === normalizedLabel ||
-        normalizedItemName.includes(normalizedLabel) ||
-        normalizedLabel.includes(normalizedItemName)
-      );
-    });
-
-    if (matched) {
-      result[matched.id] = (result[matched.id] ?? 0) + count;
-    }
-  }
-
-  return result;
+): CartOption[] {
+  return items
+    .filter((item) => (counts[item.id] ?? 0) > 0)
+    .map((item) => ({
+      menuId: item.id,
+      name: item.name,
+      price: Number(item.price),
+      count: counts[item.id],
+    }));
 }
 
 export interface MenuOptionItem {
@@ -111,9 +92,14 @@ export default function MenuDetail({
   const drinkOptions = optionGroups.drink ?? [];
   const sideOptions = optionGroups.side ?? [];
 
-  const [breadId, setBreadId] = useState<number>(
-    () => breadOptions[0]?.id ?? 0,
-  );
+  // 기본 선택 빵: "기본" 빵 (없으면 첫 번째)
+  const defaultBreadId =
+    (
+      breadOptions.find((item) => item.name === BASIC_BREAD_NAME) ??
+      breadOptions[0]
+    )?.id ?? 0;
+
+  const [breadId, setBreadId] = useState<number>(defaultBreadId);
   const [patties, setPatties] = useState<Record<number, number>>(() =>
     createZeroMap(pattyOptions),
   );
@@ -204,7 +190,7 @@ export default function MenuDetail({
   };
 
   const resetSelectionState = () => {
-    setBreadId(breadOptions[0]?.id ?? 0);
+    setBreadId(defaultBreadId);
     setPatties(createZeroMap(pattyOptions));
     setToppings(createZeroMap(toppingOptions));
     setDrinks(createZeroMap(drinkOptions));
@@ -223,30 +209,33 @@ export default function MenuDetail({
       currentCart = [];
     }
 
-    const isBasicBread =
-      !selectedBread ||
-      selectedBread.price === 0 ||
-      selectedBread.name.includes("기본");
+    // "기본" 빵이 아니면 빵 변경 옵션으로 담기 (가격 0원이어도 선택한 빵은 기록)
+    const breadOption: CartOption[] =
+      selectedBread && selectedBread.name !== BASIC_BREAD_NAME
+        ? [
+            {
+              menuId: selectedBread.id,
+              name: toBreadOptionName(selectedBread.name),
+              price: Number(selectedBread.price),
+              count: 1,
+            },
+          ]
+        : [];
 
-    const nextItem = {
+    const nextItem: CartDraftItem = {
       menuId: Number(menu.id),
       name: menu.name,
       price: menu.basePrice,
-      imageUrl: menu.imageUrl,
-      bread: selectedBread
-        ? {
-            id: isBasicBread ? "basic" : String(selectedBread.id),
-            label: selectedBread.name,
-            price: selectedBread.price,
-          }
-        : undefined,
-      pattyCounts: mapCountsToDraftIds(pattyOptions, patties, PATTY_OPTIONS),
-      toppingCounts: toppings, // CartContext 미수정 시 화면/합계에는 미반영
-      drinkCounts: mapCountsToDraftIds(drinkOptions, drinks, DRINK_OPTIONS),
-      sideCounts: mapCountsToDraftIds(sideOptions, sides, SIDE_OPTIONS),
+      imageUrl: menu.imageUrl ?? null,
       quantity,
-      totalAmount,
-    } as CartDraftItem;
+      options: [
+        ...breadOption,
+        ...toCartOptions(pattyOptions, patties),
+        ...toCartOptions(toppingOptions, toppings),
+        ...toCartOptions(drinkOptions, drinks),
+        ...toCartOptions(sideOptions, sides),
+      ],
+    };
 
     window.localStorage.setItem(
       CART_STORAGE_KEY,

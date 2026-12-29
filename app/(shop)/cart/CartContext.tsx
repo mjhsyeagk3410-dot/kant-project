@@ -10,44 +10,90 @@ import {
 } from "react";
 import type { CartItem, CartOption } from "@/app/(shop)/cart/types";
 import {
-  PATTY_OPTIONS,
-  DRINK_OPTIONS,
-  SIDE_OPTIONS,
   CART_STORAGE_KEY,
+  findOptionMenu,
+  toBreadOptionName,
   type CartDraftItem,
-  type StepperOption,
 } from "@/app/(shop)/cart/cartOptions";
+import { getLatestPrices } from "@/app/(shop)/cart/actions";
 
 export const MAX_QUANTITY = 999;
 
 type StoredItem = CartDraftItem & { cartId: number };
 
-function countsToOptions(
-  counts: Record<string, number>,
-  list: StepperOption[],
-): CartOption[] {
-  return list
-    .filter((option) => (counts[option.id] ?? 0) > 0)
-    .map((option) => ({
-      name: option.label, // "치킨"
-      price: option.price, // 1000
-      count: counts[option.id], // 1
-    }));
+// ── 예전 형식(pattyCounts 등)으로 저장된 장바구니 변환용 ──
+// 예전 옵션 키 → DB(menus) 이름. 가격은 불러온 뒤 DB 가격으로 다시 채움
+const LEGACY_OPTION_NAMES: Record<string, string> = {
+  chicken: "닭고기",
+  beef: "소고기",
+  shrimp: "쉬림프",
+  soy: "콩고기",
+  cola: "콜라",
+  "zero-cola": "콜라(제로)",
+  cider: "사이다",
+  "zero-cider": "사이다(제로)",
+  fries: "감자튀김",
+  "seasoned-fries": "양념감자",
+  "cheese-stick": "치즈스틱",
+};
+
+type LegacyFields = {
+  bread?: { id: string; label: string; price: number };
+  pattyCounts?: Record<string, number>;
+  drinkCounts?: Record<string, number>;
+  sideCounts?: Record<string, number>;
+};
+
+function legacyToOptions(item: LegacyFields): CartOption[] {
+  const options: CartOption[] = [];
+  if (item.bread && item.bread.id !== "basic") {
+    options.push({
+      name: toBreadOptionName(item.bread.label),
+      price: item.bread.price,
+      count: 1,
+    });
+  }
+  for (const counts of [item.pattyCounts, item.drinkCounts, item.sideCounts]) {
+    for (const [key, count] of Object.entries(counts ?? {})) {
+      const name = LEGACY_OPTION_NAMES[key];
+      if (name && count > 0) options.push({ name, price: 0, count });
+    }
+  }
+  return options;
 }
 
-//
-function toCartItem(item: StoredItem): CartItem {
-  const breadOption: CartOption[] =
-    item.bread && item.bread.id !== "basic"
-      ? [
-          {
-            name: `빵 변경(${item.bread.label})`,
-            price: item.bread.price,
-            count: 1,
-          },
-        ]
-      : [];
+// localStorage에서 읽은 한 줄 → StoredItem
+function toStoredItem(
+  raw: Partial<StoredItem> & LegacyFields,
+  index: number,
+): StoredItem {
+  return {
+    menuId: Number(raw.menuId),
+    name: raw.name ?? "",
+    price: Number(raw.price ?? 0),
+    imageUrl: raw.imageUrl ?? null,
+    quantity: Number(raw.quantity ?? 1),
+    options: Array.isArray(raw.options) ? raw.options : legacyToOptions(raw),
+    cartId: raw.cartId ?? Date.now() + index,
+  };
+}
 
+// 메뉴·옵션 가격을 DB 최신 가격으로 바꾸기
+function applyLatestPrices(
+  item: StoredItem,
+  latest: Awaited<ReturnType<typeof getLatestPrices>>,
+): StoredItem {
+  return {
+    ...item,
+    price: latest.menuPrices[item.menuId] ?? item.price,
+    options: item.options.map((option) => {
+      const menu = findOptionMenu(option, latest.options);
+      return menu ? { ...option, menuId: menu.id, price: menu.price } : option;
+    }),
+  };
+}
+
+function toCartItem(item: StoredItem): CartItem {
   return {
     id: item.cartId,
     menu: {
@@ -56,31 +102,20 @@ function toCartItem(item: StoredItem): CartItem {
       price: item.price,
       image: item.imageUrl ?? undefined,
     },
-    // 빵 + 패티 + 음료 + 사이드를 한 배열로 합치기
-    options: [
-      ...breadOption,
-      ...countsToOptions(item.pattyCounts, PATTY_OPTIONS),
-      ...countsToOptions(item.drinkCounts, DRINK_OPTIONS),
-      ...countsToOptions(item.sideCounts, SIDE_OPTIONS),
-    ],
+    // 빵 + 패티 + 토핑 + 음료 + 사이드 (가격 = DB menus.price)
+    options: item.options,
     quantity: item.quantity,
   };
 }
 
 // 같은 메뉴+옵션인지 비교 확인
 function getItemKey(item: CartDraftItem) {
-  const pick = (counts: Record<string, number>) =>
-    Object.entries(counts ?? {})
-      .filter(([, n]) => n > 0)
-      .sort(([a], [b]) => a.localeCompare(b));
+  const options = item.options
+    .filter((option) => option.count > 0)
+    .map((option) => [option.name, option.count] as const)
+    .sort(([a], [b]) => a.localeCompare(b));
 
-  return JSON.stringify([
-    item.menuId,
-    item.bread?.id ?? "basic",
-    pick(item.pattyCounts),
-    pick(item.drinkCounts),
-    pick(item.sideCounts),
-  ]);
+  return JSON.stringify([item.menuId, options]);
 }
 
 // 같은 메뉴+옵션이면 수량 합치기
@@ -117,22 +152,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   const reloadCart = () => {
+    let loaded: StoredItem[] = [];
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      const parsed: (CartDraftItem & { cartId?: number })[] = saved
-        ? JSON.parse(saved)
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      loaded = Array.isArray(parsed)
+        ? mergeSameItems(parsed.map(toStoredItem))
         : [];
-
-      const withId: StoredItem[] = parsed.map((item, index) => ({
-        ...item,
-        cartId: item.cartId ?? Date.now() + index,
-      }));
-
-      setItems(mergeSameItems(withId));
     } catch {
-      setItems([]);
+      loaded = [];
     }
+    setItems(loaded);
     setIsLoaded(true);
+
+    // DB에 등록된 최신 가격으로 메뉴·옵션 가격 맞추기
+    if (loaded.length === 0) return;
+    getLatestPrices(loaded.map((item) => item.menuId))
+      .then((latest) => {
+        setItems((prev) => prev.map((item) => applyLatestPrices(item, latest)));
+      })
+      .catch((error) => {
+        console.error("장바구니 가격 갱신 실패:", error);
+      });
   };
 
   // 처음 한 번 읽기
