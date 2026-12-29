@@ -72,8 +72,8 @@ async function OrderDetail({
           <h2 className="font-bold text-black">주문 상품</h2>
         </div>
         <div className={`${cols} border-b text-center text-sm font-bold`}>
-          <span>상품</span>
-          <span>옵션</span>
+          <span className="text-left">상품</span>
+          <span className="text-left">옵션</span>
           <span>수량</span>
           <span>금액</span>
         </div>
@@ -87,7 +87,7 @@ async function OrderDetail({
                 key={itemNo}
                 className={`${cols} border-b text-center text-sm`}
               >
-                <span>{menu?.name}</span>
+                <span className="text-left">{menu?.name}</span>
                 <ul className="space-y-1 text-left">
                   {options.map((o) => (
                     <li key={`${o.menuType}-${o.name}`}>
