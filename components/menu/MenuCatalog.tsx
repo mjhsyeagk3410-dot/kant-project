@@ -61,7 +61,6 @@ type SortOption =
   | "priceDesc";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "popular", label: "많이 팔린 순" },
   { value: "recommended", label: "추천순" },
   { value: "latest", label: "최신순" },
   { value: "priceAsc", label: "가격 낮은순" },
