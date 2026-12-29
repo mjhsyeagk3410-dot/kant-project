@@ -40,32 +40,49 @@ function loadCa() {
   );
 }
 
+// 개발 중(next dev)에는 코드를 고칠 때마다 이 파일이 다시 실행돼서
+// Pool 이 계속 새로 생기고, 이전 Pool 의 연결은 닫히지 않고 남음 → DB 연결 한도 초과
+// 그래서 만든 Pool 을 globalThis(서버 전체에서 공유되는 객체)에 보관해 두고 재사용함
+const globalForDb = globalThis as unknown as { pgPool?: Pool };
+
 // Pool 객체를 만들고 pool 이라는 이름으로 내보냄 (export)
 // 다른 파일에서 import { pool } from "@/lib/db" 로 가져다 씀
-// 모듈은 처음 import 될 때 한 번만 실행돼서, 모든 파일이 같은 pool 하나를 같이 씀
-export const pool = new Pool({
-  // 어느 DB 에 어떤 계정으로 접속할지
-  // connectionString: connectionString 의 줄임 (키 이름과 변수 이름이 같으면 한 번만 써도 됨)
-  connectionString,
+// 이미 만들어 둔 Pool 이 있으면 그걸 쓰고, 없을 때만 새로 만듦
+export const pool = globalForDb.pgPool ?? createPool();
+globalForDb.pgPool = pool;
 
-  // SSL(Secure Sockets Layer) = 서버와 주고받는 데이터를 암호화하는 방식
-  ssl: {
-    // 서버 인증서를 확인할 수 없으면 접속을 거부 (가짜 서버 차단)
-    rejectUnauthorized: true,
-    // 진짜 Supabase 서버인지 확인할 때 쓰는 인증서 내용 (위 loadCa 함수 참고)
-    ca: loadCa(),
-  },
+function createPool() {
+  const newPool = new Pool({
+    // 어느 DB 에 어떤 계정으로 접속할지
+    // connectionString: connectionString 의 줄임 (키 이름과 변수 이름이 같으면 한 번만 써도 됨)
+    connectionString,
 
-  // 동시에 열어 둘 DB 연결의 최대 개수 (사용자 수 제한이 아님)
-  // 같은 순간 6번째 쿼리가 오면 앞의 쿼리가 끝나서 연결이 빌 때까지 기다림
-  max: 5,
+    // SSL(Secure Sockets Layer) = 서버와 주고받는 데이터를 암호화하는 방식
+    ssl: {
+      // 서버 인증서를 확인할 수 없으면 접속을 거부 (가짜 서버 차단)
+      rejectUnauthorized: true,
+      // 진짜 Supabase 서버인지 확인할 때 쓰는 인증서 내용 (위 loadCa 함수 참고)
+      ca: loadCa(),
+    },
 
-  // 연결 5개가 전부 사용 중일 때 최대 10000ms(10초)까지 기다리고, 그래도 못 빌리면 오류
-  // ms = millisecond(밀리초), 1000ms = 1초
-  connectionTimeoutMillis: 10000,
-});
+    // 동시에 열어 둘 DB 연결의 최대 개수 (사용자 수 제한이 아님)
+    // 같은 순간 6번째 쿼리가 오면 앞의 쿼리가 끝나서 연결이 빌 때까지 기다림
+    // 배포(Vercel)에서는 서버 인스턴스가 여러 개 떠서 인스턴스마다 이 개수만큼 연결을 가짐
+    max: 5,
 
-// pool 에 "error" 이벤트가 생겼을 때 실행할 함수 등록 (이벤트 리스너)
-// 보관 중이던 연결이 네트워크 문제 등으로 끊기면 error 이벤트가 발생함
-// 이걸 등록하지 않으면 그 오류 때문에 서버 전체가 꺼질 수 있어서, 로그만 남기고 계속 동작하게 함
-pool.on("error", (error) => console.error("DB pool 오류", error.message));
+    // 쿼리가 끝나고 5000ms(5초) 동안 안 쓰인 연결은 닫아서 DB 에 돌려줌
+    // (기본값 10초보다 짧게 → 쉬고 있는 인스턴스가 연결을 오래 붙잡지 않게)
+    idleTimeoutMillis: 5000,
+
+    // 연결 5개가 전부 사용 중일 때 최대 10000ms(10초)까지 기다리고, 그래도 못 빌리면 오류
+    // ms = millisecond(밀리초), 1000ms = 1초
+    connectionTimeoutMillis: 10000,
+  });
+
+  // pool 에 "error" 이벤트가 생겼을 때 실행할 함수 등록 (이벤트 리스너)
+  // 보관 중이던 연결이 네트워크 문제 등으로 끊기면 error 이벤트가 발생함
+  // 이걸 등록하지 않으면 그 오류 때문에 서버 전체가 꺼질 수 있어서, 로그만 남기고 계속 동작하게 함
+  newPool.on("error", (error) => console.error("DB pool 오류", error.message));
+
+  return newPool;
+}
