@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   PATTY_OPTIONS,
   DRINK_OPTIONS,
@@ -104,7 +104,6 @@ export default function MenuDetail({
   onResetOptions,
 }: MenuDetailProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const breadOptions = optionGroups.bread ?? [];
   const pattyOptions = optionGroups.patty ?? [];
@@ -213,12 +212,6 @@ export default function MenuDetail({
     setQuantity(1);
     onResetOptions?.();
   };
-  useEffect(() => {
-    resetSelectionState();
-    setIsCartModalOpen(false);
-    setGuestNoticeOpen(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, menu.id]);
 
   const persistToCart = () => {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
